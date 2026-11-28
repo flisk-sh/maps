@@ -205,3 +205,11 @@ describe('the rest of the site', () => {
     expect([v.getUint32(16), v.getUint32(20)]).toEqual([512, 512]);
   });
 });
+
+test('favicon.ico is the same PNG as icon-512.png (served from public/ by the assets binding)', () => {
+  const fs = require('node:fs');
+  const a = fs.readFileSync(new URL('../public/favicon.ico', import.meta.url));
+  const b = fs.readFileSync(new URL('../public/icon-512.png', import.meta.url));
+  expect(Buffer.compare(a, b)).toBe(0);
+  expect([...a.subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47]);
+});

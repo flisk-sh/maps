@@ -20,6 +20,17 @@ describe('page', () => {
   test('?q= goes to the search frame, escaped', () => {
     expect(mapPage({ self: 'x', search: 'https://search.flisk.si', chat: 'c', q: 'a"b' })).toContain('src="https://search.flisk.si/embed?q=a%22b"');
   });
+  test('page carries the Flisk analytics snippet in the head', () => {
+    const h = mapPage({ self: 's', search: 'https://search.flisk.si', chat: 'c' });
+    const tag = '<script defer data-domain="maps.flisk.si" src="https://flisk.sh/a.js"></script>';
+    expect(h).toContain(tag);
+    expect(h.indexOf(tag)).toBeLessThan(h.indexOf('</head>'));
+  });
+  test('csp allows the analytics script and beacon', () => {
+    const c = csp('https://s');
+    expect(c).toMatch(/script-src[^;]*https:\/\/flisk\.sh/);
+    expect(c).toMatch(/connect-src[^;]*https:\/\/flisk\.sh/);
+  });
   test('csp lets the map load its tiles', () => expect(csp('https://s')).toContain('https://tiles.openfreemap.org'));
   test('photos may come from any https host, scripts may not', () => {
     expect(csp('https://s')).toContain("img-src 'self' data: blob: https:;");

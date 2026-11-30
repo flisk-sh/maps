@@ -46,7 +46,7 @@ export const csp = (search) =>
     // unpkg: DevTools fetches maplibre-gl.js.map from there; without it the console shows a CSP error.
     `connect-src 'self' ${search} https://unpkg.com https://overpass-api.de https://overpass.private.coffee https://maps.mail.ru https://tiles.openfreemap.org https://server.arcgisonline.com https://analytics.flisk.si https://flisk.sh`,
     `frame-src ${search}`,
-    "frame-ancestors 'none'",
+    'frame-ancestors https://analytics.flisk.si',
     "form-action 'none'",
     "base-uri 'none'",
   ].join('; ');

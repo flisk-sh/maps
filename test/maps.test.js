@@ -12,7 +12,7 @@ describe('page', () => {
     const r = await get('/');
     const c = r.headers.get('content-security-policy');
     expect(c).toContain('frame-src https://search.flisk.si;');
-    expect(c).toContain("frame-ancestors 'none'");
+    expect(c).toContain('frame-ancestors https://analytics.flisk.si;');
     const h = await r.text();
     expect(h).toContain('src="https://search.flisk.si/embed"');
     expect(h).toMatch(/maplibre-gl\.js" integrity="sha384-/);

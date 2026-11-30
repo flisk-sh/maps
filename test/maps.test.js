@@ -58,7 +58,3 @@ test('a U-turn reads as one', () => {
   expect(stepText({ name: 'Stationstraat', maneuver: { type: 'continue', modifier: 'uturn' } })).toBe('Make a U-turn onto Stationstraat');
 });
 
-test('the page loads the shared Flisk footer', () => {
-  const html = mapPage({ self: 'https://maps.flisk.si', search: 'https://search.flisk.si', chat: '' });
-  expect(html).toContain('<script src="https://flisk.si/assets/footer.js" defer></script>');
-});

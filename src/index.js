@@ -87,8 +87,8 @@ export function mapPage({ self, search, chat, q = '', lang = 'en' }) {
   const embed = `${search}/embed${q ? `?q=${encodeURIComponent(q)}` : ''}`;
   return `<!doctype html><html lang="${lang === 'hi' ? 'hi' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${seoHead(self, lang)}<link rel="icon" href="${FAVICON}"><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="${MAPLIBRE.css}" integrity="${MAPLIBRE.cssSri}" crossorigin="anonymous"><link rel="stylesheet" href="/app.css"><script defer data-domain="maps.flisk.si" src="https://flisk.sh/a.js"></script></head><body>
 <script src="https://flisk.si/assets/bar.js" data-product="Maps" data-icon="maps" data-accent="#ea4335" data-text="A free map: places, directions, satellite." defer></script>
+<header id="bar">${langPicker(lang)}</header>
 <div id="app"><div id="map" role="region" aria-label="Map"></div>
-${langPicker(lang)}
 <div id="side"><iframe id="sb" title="Search maps.flisk.si" src="${esc(embed)}" allow="clipboard-write"></iframe><div id="chips"><button id="dayout" type="button" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 20V10l7-6 7 6v10"/><path d="M10 20v-5h4v5"/></svg>Day out ideas</button></div><section id="panel" hidden aria-live="polite"></section></div>
 <div id="layers"><button id="layer" type="button" aria-label="Switch to satellite" title="Satellite"><span class="thumb sat"></span><span class="lbl">Satellite</span></button></div>
 </div>

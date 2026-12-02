@@ -53,3 +53,20 @@ test('no redirect by browser language: the pill and the page follow the path onl
   const script = readFileSync(new URL('../public/lang.js', import.meta.url), 'utf8');
   expect(script).not.toMatch(/navigator|Accept-Language|location\s*=/i);
 });
+
+test('the pill sits in a header bar above the map, not over it, on both pages', () => {
+  for (const lang of ['en', 'hi']) {
+    const html = mapPage({ self: 'https://maps.flisk.si', search: 'https://search.flisk.si', chat: 'c', lang });
+    const bar = html.match(/<header id="bar">([\s\S]*?)<\/header>\s*<div id="app">/);
+    expect(bar).not.toBeNull();
+    expect(bar[1]).toContain('<details id="lang"');
+    expect(html.indexOf('<header id="bar">')).toBeLessThan(html.indexOf('<div id="app">'));
+  }
+});
+
+test('the pill stays visible during navigation and the header is a flex row that never wraps', () => {
+  const css = readFileSync(new URL('../public/app.css', import.meta.url), 'utf8');
+  expect(css).not.toMatch(/navigating\s+#lang/);
+  expect(css).toMatch(/#bar\{[^}]*display:flex[^}]*height:52px[^}]*\}/);
+  expect(css).not.toMatch(/#lang\{[^}]*position:absolute/);
+});

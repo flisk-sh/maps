@@ -241,10 +241,12 @@
   // ---- directions ----
   let mode = 'car';
   let from = null; // { name, lon, lat }
+  let directionsVersion = 0;
   const ROUTE = 'route';
   const stepDot = new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'stepdot' }) });
   let repMarks = [];
   function clearRoute() {
+    directionsVersion++;
     start.remove();
     stepDot.remove();
     routeData = null;
@@ -325,23 +327,24 @@
 
   async function directions() {
     if (!current) return;
+    const version = ++directionsVersion;
+    const isCurrent = () => version === directionsVersion;
     inDir = true;
     endNav();
     if (!from && me) from = { name: 'Your location', lon: me[0], lat: me[1] };
     renderDir(from ? '<div class="sum">Finding the best route…</div>' : '<div class="note" style="padding:8px 0">Type where you start and press Enter, tap the location button, or click the map.</div>');
     if (!from) return;
     start.setLngLat([from.lon, from.lat]).addTo(map);
-    const dest = current;
     try {
-      const j = await getRoute(from, dest);
-      if (current !== dest) return;
+      const j = await getRoute(from, current);
+      if (!isCurrent()) return;
       if (j.error) return renderDir(`<div class="err">${esc(j.error)}</div>`);
-      await loadReports();
-      if (current !== dest) return;
+      await loadReports(isCurrent);
+      if (!isCurrent()) return;
       routes = [j, ...(j.alts || [])];
       showRoute(0, true);
     } catch {
-      renderDir('<div class="err">Routing failed, try again</div>');
+      if (isCurrent()) renderDir('<div class="err">Routing failed, try again</div>');
     }
   }
 
@@ -350,13 +353,14 @@
     return m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`;
   };
 
-  async function loadReports() {
+  async function loadReports(isCurrent = () => true) {
+    let nextReports = [];
     try {
       const r = await fetch('/api/reports');
-      reports = r.ok ? (await r.json()).reports || [] : [];
-    } catch {
-      reports = [];
-    }
+      if (r.ok) nextReports = (await r.json()).reports || [];
+    } catch {}
+    if (!isCurrent()) return;
+    reports = nextReports;
     repMarks.forEach((m) => m.remove());
     repMarks = reports.map((r) => {
       const el = Object.assign(document.createElement('div'), { className: `rep ${r.kind}`, title: `${KIND[r.kind]}, ${ago(r.at)}${r.n > 1 ? `, seen by ${r.n}` : ''}`, textContent: '!' });
@@ -431,9 +435,13 @@
     if (!routeData || !navigator.geolocation || nav) return;
     pickingStart = false;
     nav = { route: routeData, prep: FliskNav.prepare(routeData), spoken: -1, off: 0, last: null, muted: false, done: false, rerouting: false, at: 0, hits: FliskNav.onRoute(routeData, reports), told: new Set(), alert: null, reporting: false };
+    const session = nav;
     nav.timer = setInterval(async () => {
-      await loadReports(); // other drivers keep reporting while you drive
-      if (nav) nav.hits = FliskNav.onRoute(nav.route, reports);
+      const version = directionsVersion;
+      const isCurrent = () => nav === session && directionsVersion === version;
+      if (!isCurrent()) return;
+      await loadReports(isCurrent); // other drivers keep reporting while you drive
+      if (isCurrent()) session.hits = FliskNav.onRoute(session.route, reports);
     }, 120000);
     $('#app').classList.add('navigating');
     nav.watch = navigator.geolocation.watchPosition(onFix, () => toast('Waiting for your location…'), { enableHighAccuracy: true, maximumAge: 1000, timeout: 30000 });

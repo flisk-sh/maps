@@ -1,5 +1,5 @@
 # Tests and a dry-run bundle of the Worker on every push to main and every pull request.
-# Deploys stay a hand-run `wrangler deploy`.
+# A green run on main starts deploy.yml.
 name: CI
 
 on:

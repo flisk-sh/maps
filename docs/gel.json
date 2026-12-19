@@ -44,7 +44,8 @@
     "log-injection": "report",
     "workflow-checkout-safety": "report",
     "model-deprecation": "report",
-    "llm-surface": "report"
+    "llm-surface": "report",
+    "mcp-server": "report"
   },
   "status": "production",
   "owner": "@odykyi",
@@ -92,5 +93,9 @@
       "target": 1,
       "better": "lower"
     }
+  },
+  "mcp_server": {
+    "url": "https://maps.flisk.si/mcp",
+    "max_age_days": 7
   }
 }

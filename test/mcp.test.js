@@ -36,6 +36,28 @@ const call = async (name, args) => (await rpc('tools/call', { name, arguments: a
 const osrmCall = () => calls.find((u) => u.startsWith('https://routing.openstreetmap.de/'));
 
 describe('protocol', () => {
+  test('server/discover answers the 2026-07-28 handshake and still lists the legacy versions', async () => {
+    const j = await rpc('server/discover', {});
+    expect(j.result.resultType).toBe('complete');
+    expect(j.result.supportedVersions).toEqual(['2026-07-28', '2025-06-18', '2025-03-26', '2024-11-05']);
+    expect(j.result.capabilities).toEqual({ tools: {}, prompts: {} });
+    expect(j.result._meta['io.modelcontextprotocol/serverInfo'].name).toBeTruthy();
+    expect(j.result.instructions).toBeTruthy();
+  });
+  test('initialize agrees on the client version when it is a legacy one, else the newest legacy one', async () => {
+    for (const [asked, got] of [['2024-11-05', '2024-11-05'], ['2025-06-18', '2025-06-18'], ['2026-07-28', '2025-06-18'], ['1999-01-01', '2025-06-18']])
+      expect((await rpc('initialize', { protocolVersion: asked, capabilities: {}, clientInfo: { name: 't', version: '1' } })).result.protocolVersion).toBe(got);
+  });
+  test('a 2026-07-28 tools/list carries resultType, the server name and a cache hint; a legacy one does not', async () => {
+    const modern = (await rpc('tools/list', { _meta: { 'io.modelcontextprotocol/protocolVersion': '2026-07-28' } })).result;
+    expect(modern.resultType).toBe('complete');
+    expect(modern.ttlMs).toBe(3600000);
+    expect(modern._meta['io.modelcontextprotocol/serverInfo']).toBeTruthy();
+    expect(modern.tools.length).toBeGreaterThan(0);
+    const legacy = (await rpc('tools/list', {})).result;
+    expect(legacy.resultType).toBeUndefined();
+    expect(legacy.tools.length).toBe(modern.tools.length);
+  });
   test('initialize advertises tools and prompts', async () => {
     const j = await rpc('initialize', { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 't', version: '1' } });
     expect(j.result.capabilities).toEqual({ tools: {}, prompts: {} });

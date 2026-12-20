@@ -68,7 +68,7 @@
     if (e.origin !== C.search || !e.data || e.data.source !== 'flisk-search') return;
     const d = e.data;
     if (d.type === 'height' && Number.isFinite(d.h)) frame.style.height = `${Math.min(Math.max(d.h, 48), 560)}px`;
-    if (d.type === 'place' && d.place && Number.isFinite(d.place.lat) && Number.isFinite(d.place.lon)) select(clean(d.place), { fly: true });
+    if (d.type === 'place' && d.place && Number.isFinite(d.place.lat) && Number.isFinite(d.place.lon)) void select(clean(d.place), { fly: true });
     if (d.type === 'clear') close();
   });
   const clean = (p) => ({ name: String(p.name || 'Dropped pin').slice(0, 120), address: String(p.address || '').slice(0, 200), kind: String(p.kind || '').slice(0, 40), lat: +p.lat, lon: +p.lon, osm: /^[NWR]\d{1,12}$/.test(p.osm) ? p.osm : '', town: String(p.town || '').slice(0, 80) });
@@ -196,9 +196,9 @@
       current = near;
       keepInUrl(near);
       renderPlace(near);
-      loadDetails(near);
+      void loadDetails(near);
     } catch {
-      if (current === p) loadDetails(p);
+      if (current === p) void loadDetails(p);
     }
   }
 
@@ -231,7 +231,7 @@
       if (!f) void nameStart(from); // fills in the address when it comes; failures keep the coordinates
       return directions();
     }
-    select(p, { lookup: true });
+    void select(p, { lookup: true });
   });
   map.on('mousemove', (e) => {
     const hit = map.queryRenderedFeatures(e.point).some((x) => x.layer.type === 'symbol' && x.properties?.name && x.geometry?.type === 'Point');
@@ -601,13 +601,13 @@
     if (a === 'close') close();
     if (a === 'dir') {
       pickingStart = true;
-      directions();
+      void directions();
     }
     if (a === 'start') startNav();
     if (a === 'report' && current) renderReport(current);
     if (a === 'back-place' && current) {
       renderPlace(current);
-      loadDetails(current);
+      void loadDetails(current);
     }
     if (a === 'swap' && from && current) {
       const was = current;
@@ -624,12 +624,12 @@
       clearRoute();
       keepInUrl(current);
       renderPlace(current);
-      loadDetails(current);
+      void loadDetails(current);
     }
     if (a === 'me') {
       if (me) {
         from = { name: 'Your location', lon: me[0], lat: me[1] };
-        directions();
+        void directions();
       } else {
         geo.trigger();
         geo.once('geolocate', () => directions());

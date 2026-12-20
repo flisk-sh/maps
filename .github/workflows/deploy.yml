@@ -18,7 +18,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch') || github.event.workflow_run.conclusion == 'success'
+    # Only code from this repository is checked out and deployed. `branches: [main]` above also matches a fork's pull
+    # request from its own `main`, so a workflow_run from a fork (head_repository differs) stops here.
+    if: >-
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch' || github.event.workflow_run.conclusion == 'success') &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:

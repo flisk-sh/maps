@@ -28,7 +28,7 @@ for (const p of places) {
   bbox[3] = Math.max(bbox[3], p.lon);
 }
 for (const [key, list] of cells) writeFileSync(new URL(`${key}.json`, dir), JSON.stringify(list));
-const index = { region, built: new Date().toISOString().slice(0, 10), source: 'OpenStreetMap contributors (ODbL), via download.geofabrik.de', bbox: bbox.map((n) => Math.round(n * 1e3) / 1e3), cells: [...cells.keys()].sort(), places: places.length };
+const index = { region, built: new Date().toISOString().slice(0, 10), source: 'OpenStreetMap contributors (ODbL), via download.geofabrik.de', bbox: bbox.map((n) => Math.round(n * 1e3) / 1e3), cells: [...cells.keys()].sort((a, b) => (a < b ? -1 : 1)), places: places.length };
 writeFileSync(new URL('index.json', dir), JSON.stringify(index));
 const kinds = {};
 for (const p of places) kinds[p.kind] = (kinds[p.kind] || 0) + 1;

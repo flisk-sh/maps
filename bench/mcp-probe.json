@@ -1,0 +1,109 @@
+{
+  "measuredAt": "2026-12-20T10:24:00.603Z",
+  "url": "https://maps.flisk.si/mcp",
+  "userAgent": "gel-mcp-probe/1.0 (+https://github.com/flisk-sh/gel)",
+  "auth": "none",
+  "ok": true,
+  "server": {
+    "name": "flisk-maps",
+    "version": "1.0.0"
+  },
+  "protocol": {
+    "modern": true,
+    "legacy": true,
+    "negotiated": "2025-06-18"
+  },
+  "capabilities": [
+    "tools",
+    "prompts"
+  ],
+  "tools": [
+    {
+      "name": "get_directions",
+      "title": "Get directions",
+      "descriptionLength": 275,
+      "annotations": true,
+      "readOnlyHint": true
+    },
+    {
+      "name": "find_place",
+      "title": "Find a place",
+      "descriptionLength": 205,
+      "annotations": true,
+      "readOnlyHint": true
+    },
+    {
+      "name": "map_link",
+      "title": "Link to a place on the map",
+      "descriptionLength": 110,
+      "annotations": true,
+      "readOnlyHint": true
+    },
+    {
+      "name": "plan_day_out",
+      "title": "Plan a day out",
+      "descriptionLength": 543,
+      "annotations": true,
+      "readOnlyHint": true
+    }
+  ],
+  "steps": [
+    {
+      "step": "discover",
+      "method": "server/discover",
+      "required": false,
+      "ok": true,
+      "status": 200,
+      "ms": 276
+    },
+    {
+      "step": "initialize",
+      "method": "initialize",
+      "required": true,
+      "ok": true,
+      "status": 200,
+      "ms": 45
+    },
+    {
+      "step": "initialized",
+      "method": "notifications/initialized",
+      "required": true,
+      "ok": true,
+      "status": 202,
+      "ms": 19
+    },
+    {
+      "step": "tools/list",
+      "method": "tools/list",
+      "required": true,
+      "ok": true,
+      "status": 200,
+      "ms": 86
+    },
+    {
+      "step": "tools/list (2026-07-28)",
+      "method": "tools/list",
+      "required": true,
+      "ok": true,
+      "status": 200,
+      "ms": 23
+    },
+    {
+      "step": "prompts/list",
+      "method": "prompts/list",
+      "required": true,
+      "ok": true,
+      "status": 200,
+      "ms": 50
+    },
+    {
+      "step": "GET",
+      "method": "GET",
+      "required": true,
+      "ok": true,
+      "status": 405,
+      "ms": 69,
+      "error": "undefined: undefined"
+    }
+  ]
+}

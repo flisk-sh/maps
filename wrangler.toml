@@ -2,8 +2,8 @@ name = "flisk-maps"
 main = "src/index.js"
 compatibility_date = "2026-10-01"
 
-# maps.flisk.si on the flisk.si zone. No database, no KV, no secrets. The one stored thing is the list of road
-# reports from users, in a Durable Object (src/reports.js).
+# maps.flisk.si on the flisk.si zone. No database, no KV, no secrets. What is stored is in Durable Objects: the road
+# reports from users (src/reports.js), visit counts (src/visits.js) and the count of MCP tool calls (src/counter.js).
 routes = [{ pattern = "maps.flisk.si", custom_domain = true }]
 
 # public/app.js and public/app.css; everything else (/, /api/route) runs the Worker.
@@ -41,3 +41,12 @@ class_name = "Visits"
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["Visits"]
+
+# The count of MCP tool calls (src/counter.js), numbers only. Deploy creates the object.
+[[durable_objects.bindings]]
+name = "COUNTER"
+class_name = "CallCounter"
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["CallCounter"]

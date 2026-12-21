@@ -1,4 +1,4 @@
-// A small, read-only MCP server (JSON-RPC 2.0 over HTTP POST, no sessions, no storage), served at POST /mcp.
+// A small, read-only MCP server (JSON-RPC 2.0 over HTTP POST, no sessions, no storage of its own), served at POST /mcp.
 // The product (tools, prompts, instructions) lives in src/mcp-tools.js; `ctx` carries what the tools need
 // (fetch, cache, origins and the route helpers from src/index.js), so tests can inject a fake network.
 // 2026-07-28 is stateless: a client asks server/discover first and skips initialize. Older clients still open with
@@ -55,6 +55,7 @@ export async function handleMcp(request, product, ctx = {}) {
   if (method === 'tools/call') {
     const tool = product.tools.find((t) => t.name === params?.name);
     if (!tool) return json(fail(id, -32602, `Unknown tool: ${params?.name}`));
+    ctx.onCall?.(tool.name);
     let result;
     try {
       result = await tool.run(params?.arguments && typeof params.arguments === 'object' ? params.arguments : {}, ctx);

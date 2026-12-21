@@ -46,7 +46,8 @@
     "model-deprecation": "report",
     "llm-surface": "report",
     "mcp-server": "report",
-    "shared-files": "block"
+    "shared-files": "block",
+    "endowment": "report"
   },
   "status": "production",
   "owner": "@odykyi",
@@ -98,5 +99,9 @@
   "mcp_server": {
     "url": "https://maps.flisk.si/mcp",
     "max_age_days": 7
+  },
+  "endowment": {
+    "unit": "MCP tool calls",
+    "count": "https://maps.flisk.si/api/count"
   }
 }

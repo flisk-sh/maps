@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // North star: seconds from asking for a family day out near Breda to the list of places that fit.
-//   node bench/north-star.mjs [--runs 5]
+//   node docs/bench/north-star.mjs [--runs 5]
 // This site:  GET https://maps.flisk.si/api/dayout?near=Breda&date=<7 days ahead, then 8, 9 ...>&kids=3,7   (median of N runs, 25 km, places from
 //             prebuilt OpenStreetMap tiles plus the forecast), the answer the "Day out" page shows.
 // Baseline:   what a page without the prebuilt tiles has to do: ask the public Overpass API for the same kinds of place
 //             (playground, pool, ice rink, zoo, museum, theme park) within 25 km of Breda. One request (a second try only if
 //             the first one answers an error), because it is a shared public service and a benchmark must not hammer it.
-// Read-only, no login, no secrets. Prints the JSON that goes in bench/north-star.json.
+// Read-only, no login, no secrets. Prints the JSON that goes in docs/bench/north-star.json.
 const runs = Number(process.argv[process.argv.indexOf("--runs") + 1]) || 5;
 const H = { "user-agent": "flisk-maps-bench" };
 // each run asks for a different day (7, 8, 9 ... days ahead) so no run is answered from a cache the one before it filled

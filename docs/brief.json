@@ -20,7 +20,7 @@
   "how": {
     "value": 100,
     "unit": "tests",
-    "source": "bench/brief.mjs",
+    "source": "docs/bench/brief.mjs",
     "measuredAt": "2026-11-29"
   },
   "where": {
@@ -32,7 +32,7 @@
   "when": {
     "value": 0.113,
     "unit": "s to a day out answer",
-    "source": "bench/north-star.json",
+    "source": "docs/bench/north-star.json",
     "measuredAt": "2026-11-29"
   }
 }

@@ -45,7 +45,8 @@
     "workflow-checkout-safety": "report",
     "model-deprecation": "report",
     "llm-surface": "report",
-    "mcp-server": "report"
+    "mcp-server": "report",
+    "shared-files": "block"
   },
   "status": "production",
   "owner": "@odykyi",

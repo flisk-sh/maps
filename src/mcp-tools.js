@@ -220,7 +220,7 @@ const prompts = [
 
 export const product = {
   serverName: 'flisk-maps',
-  instructions: 'Read-only map tools on open data (OpenStreetMap, OSRM). All coordinates in tool inputs are "lat,lon" (latitude first). Use find_place to look a place up, get_directions for a route, map_link to build a maps.flisk.si link, plan_day_out for day out ideas for a group on a date. Nothing is stored and no sign-in is needed.',
+  instructions: 'Read-only map tools on open data (OpenStreetMap, OSRM). All coordinates in tool inputs are "lat,lon" (latitude first). Use find_place to look a place up, get_directions for a route, map_link to build a maps.flisk.si link, plan_day_out for day out ideas for a group on a date. Only a count of tool calls is kept (the tool name and a number), and no sign-in is needed.',
   tools,
   prompts,
 };

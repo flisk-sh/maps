@@ -6,6 +6,7 @@
 //   GET /.well-known/mcp-server-card.json  the MCP Server Card for /mcp (src/server-card.js), also at /.well-known/mcp/server-card.json.
 //   POST /mcp        a read-only MCP server (JSON-RPC 2.0): get_directions, find_place, map_link, plan_day_out. Inputs there are lat,lon.
 //   GET  /api/dayout day out ideas near a place for a group on a date (src/dayout.js).
+//   GET  /api/count  {"made": N}: the number of MCP tool calls so far (src/counter.js), read by GEL's endowment check.
 //   GET /icon-512.png  the 512x512 icon (a static file in public/, made by scripts/make-icon.js).
 // Static files (public/app.js, public/app.css) are served by the assets binding before this Worker runs.
 // The search box is search.flisk.si/embed in a frame; places and "what is here" come from search.flisk.si's API.
@@ -22,6 +23,8 @@ import { bookFor, parseReport, Reports, KINDS } from './reports.js';
 export { Reports };
 import { Visits, visitKeys, fresh, visitsFor } from './visits.js';
 export { Visits };
+import { addCall, CallCounter, totalCalls } from './counter.js';
+export { CallCounter };
 
 export const MAPLIBRE = {
   js: 'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js',
@@ -355,7 +358,11 @@ export async function handle(request, env = {}, deps = {}) {
     const o = origins(env);
     return { fetch: deps.fetch || globalThis.fetch, searchFetch, cache: deps.cache === undefined ? globalThis.caches?.default : deps.cache, origins: o, route, lonLat, shapeRoute, dayOut: dayOutDeps(env, deps, o.self) };
   };
-  if (url.pathname === '/mcp') return handleMcp(request, product, mcpCtx());
+  if (url.pathname === '/mcp') {
+    // GEL's own checks (user agent "gel-...") are not someone using a tool.
+    const counts = env.COUNTER && deps.ctx?.waitUntil && !request.headers.get('user-agent')?.startsWith('gel-');
+    return handleMcp(request, product, { ...mcpCtx(), onCall: counts ? (tool) => deps.ctx.waitUntil(addCall(env.COUNTER, tool)) : undefined });
+  }
   // The MCP Server Card, so an agent can find /mcp from /.well-known without being told.
   if ((request.method === 'GET' || request.method === 'HEAD') && SERVER_CARD_PATHS.includes(url.pathname))
     return new Response(request.method === 'HEAD' ? null : serverCardJson(origins(env).self), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=3600', 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff' } });
@@ -383,6 +390,10 @@ export async function handle(request, env = {}, deps = {}) {
   if (url.pathname === '/api/dayout') {
     const ctx = mcpCtx();
     return dayOutApi(url, ctx, ctx.dayOut);
+  }
+  if (url.pathname === '/api/count') {
+    const made = env.COUNTER ? await totalCalls(env.COUNTER) : undefined;
+    return made === undefined ? json({ error: 'Count unavailable' }, 503) : json({ made });
   }
   if (url.pathname === '/api/visits') {
     const visits = deps.visits || visitsFor(env);

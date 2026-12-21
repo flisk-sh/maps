@@ -5,7 +5,7 @@ Serves the org North Star: [docs/NORTH_STAR.md](https://github.com/flisk-sh/.git
 **Promise:** say who is going, the day and the weather, and get the places that fit, nearest first. The places come from
 prebuilt OpenStreetMap tiles so nobody waits for a live map query. The metric is the seconds from asking to the answer.
 
-**Measure:** `node bench/north-star.mjs` (Node 18+, no dependencies, read-only, no login, no secrets).
+**Measure:** `node docs/bench/north-star.mjs` (Node 18+, no dependencies, read-only, no login, no secrets).
 
 - This site: `GET https://maps.flisk.si/api/dayout?near=Breda&date=<day>&kids=3,7`, five runs, each for a different day
   (7, 8, 9 ... days ahead) so no run is answered from a cache the one before it filled. The median is `value`.
@@ -14,7 +14,7 @@ prebuilt OpenStreetMap tiles so nobody waits for a live map query. The metric is
   Breda. One request, and a second try only if the first answers an error: it is a shared public service and a benchmark
   must not hammer it.
 
-The output is `bench/north-star.json`: `value`, `baseline` (seconds), the number of places each side returned, the date
+The output is `docs/bench/north-star.json`: `value`, `baseline` (seconds), the number of places each side returned, the date
 and every run.
 
 **Target:** 10x faster (`baseline / value >= 10`). **Last run:** 0.113 s vs 39.69 s = 351x.
@@ -31,6 +31,6 @@ and every run.
 
 # The brief
 
-`node bench/brief.mjs` writes `docs/brief.json`. Sources: the live `https://maps.flisk.si/mcp`, `/api/visits` (the
+`node docs/bench/brief.mjs` writes `docs/brief.json`. Sources: the live `https://maps.flisk.si/mcp`, `/api/visits` (the
 Worker's own page-view counter per country, no IPs) and `/api/dayout`, a count of `test(` in `test/`, and
-`bench/north-star.json`. Maps has no Flisk Analytics site, so the visitor figure is the Worker's own count.
+`docs/bench/north-star.json`. Maps has no Flisk Analytics site, so the visitor figure is the Worker's own count.

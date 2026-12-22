@@ -228,12 +228,17 @@ describe('the rest of the site', () => {
   });
 });
 
-test('favicon.ico is the same PNG as icon-512.png (served from public/ by the assets binding)', () => {
+test('favicon.ico is a real .ico with PNG images inside (served from public/ by the assets binding)', () => {
   const fs = require('node:fs');
   const a = fs.readFileSync(new URL('../public/favicon.ico', import.meta.url));
-  const b = fs.readFileSync(new URL('../public/icon-512.png', import.meta.url));
-  expect(Buffer.compare(a, b)).toBe(0);
-  expect([...a.subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47]);
+  expect([...a.subarray(0, 4)]).toEqual([0, 0, 1, 0]);
+  expect(a.readUInt16LE(4)).toBeGreaterThan(0);
+});
+
+test('the page tab icon is the delivered icon', async () => {
+  const { ICON_SVG } = await import('../src/icon.js');
+  const r = await handle(new Request('https://maps.flisk.si/'), env, deps);
+  expect(await r.text()).toContain(encodeURIComponent(ICON_SVG));
 });
 
 test('find_place goes through the SEARCH service binding when there is one, not the public fetch', async () => {

@@ -28,9 +28,9 @@ import { addCall, CallCounter, totalCalls } from './counter.js';
 export { CallCounter };
 
 export const MAPLIBRE = {
-  js: 'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js',
+  js: '/vendor/maplibre-gl/maplibre-gl.js',
   jsSri: 'sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/',
-  css: 'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css',
+  css: '/vendor/maplibre-gl/maplibre-gl.css',
   cssSri: 'sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd',
 };
 
@@ -43,15 +43,14 @@ const origins = (env) => ({
 export const csp = (search) =>
   [
     "default-src 'none'",
-    "script-src 'self' 'unsafe-inline' https://unpkg.com https://flisk.si https://flisk.sh",
-    "style-src 'self' 'unsafe-inline' https://unpkg.com",
-    'font-src \'self\'',
+    "script-src 'self' 'unsafe-inline' https://flisk.si https://flisk.sh",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     'worker-src blob:',
     'child-src blob:',
     // Place photos come from the place's own website (any host), Wikimedia and Commons: images only, scripts stay locked.
     "img-src 'self' data: blob: https:",
-    // unpkg: DevTools fetches maplibre-gl.js.map from there; without it the console shows a CSP error.
-    `connect-src 'self' ${search} https://unpkg.com https://overpass-api.de https://overpass.private.coffee https://maps.mail.ru https://tiles.openfreemap.org https://server.arcgisonline.com https://analytics.flisk.si https://flisk.sh`,
+    `connect-src 'self' ${search} https://overpass-api.de https://overpass.private.coffee https://maps.mail.ru https://tiles.openfreemap.org https://server.arcgisonline.com https://analytics.flisk.si https://flisk.sh`,
     `frame-src ${search}`,
     'frame-ancestors https://analytics.flisk.si',
     "form-action 'none'",

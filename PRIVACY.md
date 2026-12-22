@@ -1,6 +1,6 @@
 # Privacy
 
-<!-- gel:privacy facts=a5f63ba9 -->
+<!-- gel:privacy facts=b7edcd00 -->
 
 This page says what this app stores and who it talks to. GEL wrote it from what the code does, so it only lists what the code shows. Where GEL could not read a fact, the page says so.
 

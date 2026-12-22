@@ -1,16 +1,22 @@
 # Privacy
 
-<!-- gel:privacy facts=d013504b -->
+<!-- gel:privacy facts=a5f63ba9 -->
 
-This page says what this app stores and who it talks to. GEL wrote it from what the code does, so it only lists what the code shows.
+This page says what this app stores and who it talks to. GEL wrote it from what the code does, so it only lists what the code shows. Where GEL could not read a fact, the page says so.
 
 ## What is stored
 
-Not found in the code.
+The database holds these tables and fields:
+
+- `calls`: n, tool
+
+Durable Object: `COUNTER`, `REPORTS`, `VISITS`. It is in use, but GEL could not read what is kept in it.
+
+In the browser, `localStorage` (stays on the device until cleared): `flisk-maps-dayout`.
 
 ## Cookies
 
-Not found in the code.
+GEL found no cookie names in the code it can read. This does not mean no cookie is set: a name built at run time is unread.
 
 ## Other services
 
@@ -32,14 +38,14 @@ The code calls or loads these hosts:
 
 ## Signing in
 
-Not found in the code.
+GEL found nothing here in the code it can read.
 
 ## What is public
 
-Not found in the code.
+GEL found nothing here in the code it can read.
 
 ## Contact
 
 Questions or a request to remove your data: open an issue at https://github.com/flisk-sh/maps/issues.
 
-Last generated: 2026-12-20
+Last generated: 2026-12-22

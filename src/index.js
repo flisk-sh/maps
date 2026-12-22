@@ -7,11 +7,12 @@
 //   POST /mcp        a read-only MCP server (JSON-RPC 2.0): get_directions, find_place, map_link, plan_day_out. Inputs there are lat,lon.
 //   GET  /api/dayout day out ideas near a place for a group on a date (src/dayout.js).
 //   GET  /api/count  {"made": N}: the number of MCP tool calls so far (src/counter.js), read by GEL's endowment check.
-//   GET /icon-512.png  the 512x512 icon (a static file in public/, made by scripts/make-icon.js).
+//   GET /icon-512.png  the 512x512 icon (a static file in public/, delivered from flisk-sh/flisk-emoji).
 // Static files (public/app.js, public/app.css) are served by the assets binding before this Worker runs.
 // The search box is search.flisk.si/embed in a frame; places and "what is here" come from search.flisk.si's API.
 // Map tiles: OpenFreeMap (free, no key). Satellite: Esri World Imagery. Routes: FOSSGIS OSRM (routing.openstreetmap.de).
 
+import { ICON_SVG } from './icon.js';
 import { handleMcp } from './mcp.js';
 import { product, resolvePoint } from './mcp-tools.js';
 import { SERVER_CARD_PATHS, serverCardJson } from './server-card.js';
@@ -60,7 +61,7 @@ export const csp = (search) =>
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const jsonScript = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 
-const FAVICON = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="#ea4335"/><circle cx="12" cy="10" r="2.8" fill="#fff"/></svg>')}`;
+const FAVICON = `data:image/svg+xml,${encodeURIComponent(ICON_SVG)}`;
 
 const SEO = {
   en: {

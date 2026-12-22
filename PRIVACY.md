@@ -26,7 +26,6 @@ The code calls or loads these hosts:
 - api.open-meteo.com
 - flisk.sh (a script: flisk.sh/a.js)
 - flisk.si (a script: flisk.si/assets/bar.js)
-- fonts.googleapis.com
 - icons.duckduckgo.com
 - maps.flisk.si
 - maps.mail.ru
@@ -34,7 +33,6 @@ The code calls or loads these hosts:
 - overpass.private.coffee
 - server.arcgisonline.com
 - tiles.openfreemap.org
-- unpkg.com
 
 ## Signing in
 

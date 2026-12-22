@@ -28,9 +28,9 @@ import { addCall, CallCounter, totalCalls } from './counter.js';
 export { CallCounter };
 
 export const MAPLIBRE = {
-  js: 'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js',
+  js: '/vendor/maplibre-gl/maplibre-gl.js',
   jsSri: 'sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/',
-  css: 'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css',
+  css: '/vendor/maplibre-gl/maplibre-gl.css',
   cssSri: 'sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd',
 };
 
@@ -43,15 +43,14 @@ const origins = (env) => ({
 export const csp = (search) =>
   [
     "default-src 'none'",
-    "script-src 'self' 'unsafe-inline' https://unpkg.com https://flisk.si https://flisk.sh",
-    "style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com",
-    'font-src https://fonts.gstatic.com',
+    "script-src 'self' 'unsafe-inline' https://flisk.si https://flisk.sh",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     'worker-src blob:',
     'child-src blob:',
     // Place photos come from the place's own website (any host), Wikimedia and Commons: images only, scripts stay locked.
     "img-src 'self' data: blob: https:",
-    // unpkg: DevTools fetches maplibre-gl.js.map from there; without it the console shows a CSP error.
-    `connect-src 'self' ${search} https://unpkg.com https://overpass-api.de https://overpass.private.coffee https://maps.mail.ru https://tiles.openfreemap.org https://server.arcgisonline.com https://analytics.flisk.si https://flisk.sh`,
+    `connect-src 'self' ${search} https://overpass-api.de https://overpass.private.coffee https://maps.mail.ru https://tiles.openfreemap.org https://server.arcgisonline.com https://analytics.flisk.si https://flisk.sh`,
     `frame-src ${search}`,
     'frame-ancestors https://analytics.flisk.si',
     "form-action 'none'",
@@ -89,7 +88,7 @@ export const seoHead = (self, lang = 'en') => {
 
 export function mapPage({ self, search, chat, q = '', lang = 'en' }) {
   const embed = `${search}/embed${q ? `?q=${encodeURIComponent(q)}` : ''}`;
-  return `<!doctype html><html lang="${lang === 'hi' ? 'hi' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${seoHead(self, lang)}<link rel="icon" href="${FAVICON}"><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="${MAPLIBRE.css}" integrity="${MAPLIBRE.cssSri}" crossorigin="anonymous"><link rel="stylesheet" href="/app.css"><script defer data-domain="maps.flisk.si" src="https://flisk.sh/a.js"></script></head><body>
+  return `<!doctype html><html lang="${lang === 'hi' ? 'hi' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${seoHead(self, lang)}<link rel="icon" href="${FAVICON}"><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin><link rel="stylesheet" href="/fonts/fonts-b68c9970.css"><link rel="stylesheet" href="${MAPLIBRE.css}" integrity="${MAPLIBRE.cssSri}" crossorigin="anonymous"><link rel="stylesheet" href="/app.css"><script defer data-domain="maps.flisk.si" src="https://flisk.sh/a.js"></script></head><body>
 <script src="https://flisk.si/assets/bar.js" data-product="Maps" data-icon="maps" data-accent="#ea4335" data-text="A free map: places, directions, satellite." defer></script>
 <header id="bar">${langPicker(lang)}</header>
 <div id="app"><div id="map" role="region" aria-label="Map"></div>

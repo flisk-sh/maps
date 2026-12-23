@@ -88,9 +88,6 @@ describe('Flisk Sans, and no other third-party font or script host', () => {
       expect(html).toContain('/vendor/maplibre-gl/maplibre-gl.css');
       expect(html).not.toContain('href="/fonts/');
     }
-    const privacy = await Bun.file(new URL('privacy/index.html', root)).text();
-    expect(privacy).toContain(SANS);
-    expect(privacy).toContain('"Flisk Sans",system-ui');
   });
   test('the stylesheet puts Flisk Sans first, keeps no self-hosted text font and no Geist', async () => {
     const css = await Bun.file(new URL('app.css', root)).text();

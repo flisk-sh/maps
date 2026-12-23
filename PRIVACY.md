@@ -34,6 +34,8 @@ The code calls or loads these hosts:
 - server.arcgisonline.com
 - tiles.openfreemap.org
 
+Fonts: the typeface, Flisk Sans, loads from GitHub (raw.githubusercontent.com, with its stylesheet from flisk.si), so GitHub receives your IP address. The Flisk bar loads its fonts from flisk.si.
+
 ## Signing in
 
 GEL found nothing here in the code it can read.

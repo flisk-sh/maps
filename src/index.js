@@ -44,8 +44,8 @@ export const csp = (search) =>
   [
     "default-src 'none'",
     "script-src 'self' 'unsafe-inline' https://flisk.si https://flisk.sh",
-    "style-src 'self' 'unsafe-inline'",
-    "font-src 'self'",
+    "style-src 'self' 'unsafe-inline' https://flisk.si",
+    "font-src https://raw.githubusercontent.com",
     'worker-src blob:',
     'child-src blob:',
     // Place photos come from the place's own website (any host), Wikimedia and Commons: images only, scripts stay locked.
@@ -88,7 +88,7 @@ export const seoHead = (self, lang = 'en') => {
 
 export function mapPage({ self, search, chat, q = '', lang = 'en' }) {
   const embed = `${search}/embed${q ? `?q=${encodeURIComponent(q)}` : ''}`;
-  return `<!doctype html><html lang="${lang === 'hi' ? 'hi' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${seoHead(self, lang)}<link rel="icon" href="${FAVICON}"><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin><link rel="stylesheet" href="/fonts/fonts-b68c9970.css"><link rel="stylesheet" href="${MAPLIBRE.css}" integrity="${MAPLIBRE.cssSri}" crossorigin="anonymous"><link rel="stylesheet" href="/app.css"><script defer data-domain="maps.flisk.si" src="https://flisk.sh/a.js"></script></head><body>
+  return `<!doctype html><html lang="${lang === 'hi' ? 'hi' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${seoHead(self, lang)}<link rel="icon" href="${FAVICON}"><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin><link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1"><link rel="stylesheet" href="${MAPLIBRE.css}" integrity="${MAPLIBRE.cssSri}" crossorigin="anonymous"><link rel="stylesheet" href="/app.css"><script defer data-domain="maps.flisk.si" src="https://flisk.sh/a.js"></script></head><body>
 <script src="https://flisk.si/assets/bar.js" data-product="Maps" data-icon="maps" data-accent="#ea4335" data-text="A free map: places, directions, satellite." defer></script>
 <header id="bar">${langPicker(lang)}</header>
 <div id="app"><div id="map" role="region" aria-label="Map"></div>

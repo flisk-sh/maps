@@ -70,21 +70,34 @@ test('a U-turn reads as one', () => {
 });
 
 
-describe('no third-party font or script host', () => {
+describe('Flisk Sans, and no other third-party font or script host', () => {
   const root = new URL('../public/', import.meta.url);
-  test('the CSP names none of them', () => {
+  const SANS = '<link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1">';
+  test('the CSP lets the stylesheet in from flisk.si and the font files in from GitHub, and names no other font host', () => {
     const c = csp('https://s');
+    expect(c).toContain("style-src 'self' 'unsafe-inline' https://flisk.si;");
+    expect(c).toContain('font-src https://raw.githubusercontent.com;');
     for (const h of ['unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com']) expect(c).not.toContain(h);
   });
-  test('the home page and its stylesheet load MapLibre and Geist from this host', async () => {
-    const { handle } = require('../src/index.js');
-    const res = await handle(new Request('https://maps.flisk.si/'), {}, {});
-    const html = await res.text();
-    for (const h of ['unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com']) expect(html).not.toContain(h);
-    expect(html).toContain('/vendor/maplibre-gl/maplibre-gl.js');
-    expect(html).toContain('/vendor/maplibre-gl/maplibre-gl.css');
-    const fontsCss = await Bun.file(new URL('fonts/fonts-b68c9970.css', root)).text();
-    expect(fontsCss).not.toMatch(/https?:\/\//);
+  test('every page kind links the Flisk Sans stylesheet and uses it first', async () => {
+    for (const path of ['/', '/hi/']) {
+      const html = await (await get(path)).text();
+      expect(html).toContain(SANS);
+      for (const h of ['unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com']) expect(html).not.toContain(h);
+      expect(html).toContain('/vendor/maplibre-gl/maplibre-gl.js');
+      expect(html).toContain('/vendor/maplibre-gl/maplibre-gl.css');
+      expect(html).not.toContain('href="/fonts/');
+    }
+    const privacy = await Bun.file(new URL('privacy/index.html', root)).text();
+    expect(privacy).toContain(SANS);
+    expect(privacy).toContain('"Flisk Sans",system-ui');
+  });
+  test('the stylesheet puts Flisk Sans first, keeps no self-hosted text font and no Geist', async () => {
+    const css = await Bun.file(new URL('app.css', root)).text();
+    expect(css).toContain("font:14px/1.45 'Flisk Sans',system-ui");
+    expect(css).not.toContain('Geist');
+    expect(css).not.toMatch(/@font-face/);
+    expect(await Bun.file(new URL('fonts', root)).exists()).toBe(false);
   });
   test('the vendored MapLibre files match the SRI hashes and keep their licence', async () => {
     const { MAPLIBRE } = require('../src/index.js');

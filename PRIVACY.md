@@ -1,6 +1,6 @@
 # Privacy
 
-<!-- gel:privacy facts=c0343098 -->
+<!-- gel:privacy facts=6804f9f1 -->
 
 This page says what this app stores and who it talks to. GEL wrote it from what the code does, so it only lists what the code shows. Where GEL could not read a fact, the page says so.
 
@@ -16,7 +16,9 @@ In the browser, `localStorage` (stays on the device until cleared): `flisk-maps-
 
 ## Cookies
 
-GEL found no cookie names in the code it can read. This does not mean no cookie is set: a name built at run time is unread.
+The app sets this cookie:
+
+- `flisk_lang`: kept for 365 days
 
 ## Other services
 
@@ -48,4 +50,6 @@ GEL found nothing here in the code it can read.
 
 Questions or a request to remove your data: open an issue at https://github.com/flisk-sh/maps/issues.
 
-Last generated: 2026-12-23
+Last generated: 2026-12-26
+
+<!-- gel:wrote 0431cd8e 399c5dee 54135730 effc03e1 d486fe0b c3ceec8a bacbaf56 3ec476a8 63b0c380 3baf2d24 6678c2c7 752380ae bab86649 5b3d8356 b3b64530 201e0b66 ef758c01 ccd54f30 7eff60b3 afd9f41b b44c2668 cdd39eb2 ad65c603 780c9a20 84cb2cdf f3f89b96 834b1946 79737c4f c7dfc554 a5263003 -->

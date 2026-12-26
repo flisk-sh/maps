@@ -3,7 +3,7 @@ import { HI, HI_PATTERNS, hiScript } from '../src/i18n-hi.js';
 import { handle, mapPage } from '../src/index.js';
 
 const hreflangs = (html) => [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => `${m[1]} ${m[2]}`);
-const SET = ['en https://maps.flisk.si/', 'hi https://maps.flisk.si/hi/', 'x-default https://maps.flisk.si/'];
+const SET = ['en https://maps.flisk.si/', 'nl https://maps.flisk.si/nl/', 'de https://maps.flisk.si/de/', 'uk https://maps.flisk.si/uk/', 'hi https://maps.flisk.si/hi/', 'x-default https://maps.flisk.si/'];
 const get = (p, headers = {}) => handle(new Request(`https://maps.flisk.si${p}`, { headers }), { SEARCH_ORIGIN: 'https://search.flisk.si' }, { cache: null });
 
 test('/hi/ is lang hi with Hindi title, description, canonical to itself, og:locale hi_IN and the full hreflang set', () => {
@@ -46,12 +46,10 @@ test('Hindi entries are filled in, patterns work, and they translate numbers', (
   expect(via('1 year')).toBe('1 साल');
 });
 
-test('the Worker serves /hi and /hi/ in Hindi, / stays English, and nothing redirects by browser language', async () => {
+test('the Worker serves /hi and /hi/ in Hindi, and / in Hindi for a Hindi browser, without a redirect', async () => {
   const [en, enHiHeader, hi, hi2] = await Promise.all([get('/'), get('/', { 'accept-language': 'hi-IN,hi;q=0.9' }), get('/hi'), get('/hi/')]);
   expect(await en.text()).toContain('<html lang="en">');
-  expect(enHiHeader.status).toBe(200);
-  expect(await enHiHeader.text()).toContain('<html lang="en">');
-  for (const r of [hi, hi2]) {
+  for (const r of [enHiHeader, hi, hi2]) {
     expect(r.status).toBe(200);
     expect(r.headers.get('content-security-policy')).toContain("script-src 'self' 'unsafe-inline'");
     expect(await r.text()).toContain('<html lang="hi">');

@@ -1,5 +1,6 @@
 // maps.flisk.si: a free map in the browser, like Google Maps, built on open data.
-//   GET /, /hi/      the map in English (default) or Hindi (/hi and /hi/, src/i18n-hi.js). No redirect by browser language.
+//   GET /, /nl/, /de/, /uk/, /hi/  the map. "/" speaks the visitor's language, the others always their own (src/lang.js). No redirects.
+//                    It opens on the main city of the visitor's country (src/cities.js), with the other main cities one click away.
 //   GET /            the map. ?q= searches on load, ?place=lat,lon&name=&address= opens a place, #map=zoom/lat/lon is the view.
 //   GET /api/route   ?profile=car|bike|foot&from=lon,lat&to=lon,lat  ->  { distance, duration, geometry, steps }
 //   GET /api/weather ?lat=&lon=&date=YYYY-MM-DD  ->  { weather: sun|cloud|rain|unknown, rain, tmax }, from Open-Meteo, cached
@@ -18,7 +19,9 @@ import { product, resolvePoint } from './mcp-tools.js';
 import { SERVER_CARD_PATHS, serverCardJson } from './server-card.js';
 import { dayOut, dayOutOptions } from './dayout.js';
 import { hiScript } from './i18n-hi.js';
+import { WORD_LANGS, HEAD, wordScript } from './i18n-words.js';
 import { langPicker } from './lang-picker.js';
+import { langFor, pathLang, citiesFor } from './lang.js';
 import { bookFor, parseReport, Reports, KINDS } from './reports.js';
 
 export { Reports };
@@ -69,6 +72,7 @@ const SEO = {
     title: 'maps.flisk.si: a free map of the world',
     desc: 'maps.flisk.si: search places, get directions by car, bike or on foot, see satellite images. Free, no sign-in, open data.',
   },
+  ...Object.fromEntries(WORD_LANGS.map((l) => [l, { path: `/${l}/`, ...HEAD[l] }])),
   hi: {
     path: '/hi/',
     locale: 'hi_IN',
@@ -77,7 +81,7 @@ const SEO = {
   },
 };
 
-// Title, description, canonical, hreflang (en, hi, x-default) and Open Graph for the page in one language.
+// Title, description, canonical, hreflang (every language and x-default) and Open Graph for the page in one language.
 export const seoHead = (self, lang = 'en') => {
   const cur = SEO[lang] || SEO.en;
   const url = `${self}${cur.path}`;
@@ -86,22 +90,24 @@ export const seoHead = (self, lang = 'en') => {
   return `<title>${esc(cur.title)}</title><meta name="description" content="${esc(cur.desc)}"><link rel="canonical" href="${esc(url)}">${links}<meta property="og:title" content="${esc(cur.title)}"><meta property="og:description" content="${esc(cur.desc)}"><meta property="og:url" content="${esc(url)}"><meta property="og:type" content="website"><meta property="og:locale" content="${cur.locale}">${alts}`;
 };
 
-export function mapPage({ self, search, chat, q = '', lang = 'en' }) {
-  const embed = `${search}/embed${q ? `?q=${encodeURIComponent(q)}` : ''}`;
-  return `<!doctype html><html lang="${lang === 'hi' ? 'hi' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${seoHead(self, lang)}<link rel="icon" href="${FAVICON}"><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin><link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1"><link rel="stylesheet" href="${MAPLIBRE.css}" integrity="${MAPLIBRE.cssSri}" crossorigin="anonymous"><link rel="stylesheet" href="/app.css"><script defer data-domain="maps.flisk.si" src="https://flisk.sh/a.js"></script></head><body>
+export function mapPage({ self, search, chat, q = '', lang = 'en', cities = [] }) {
+  const ask = [q && `q=${encodeURIComponent(q)}`, lang !== 'hi' && `lang=${lang}`].filter(Boolean).join('&'); // search has no Hindi
+  const embed = `${search}/embed${ask ? `?${ask}` : ''}`;
+  const script = lang === 'hi' ? hiScript() : WORD_LANGS.includes(lang) ? wordScript(lang) : '';
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${seoHead(self, lang)}<link rel="icon" href="${FAVICON}"><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin><link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1"><link rel="stylesheet" href="${MAPLIBRE.css}" integrity="${MAPLIBRE.cssSri}" crossorigin="anonymous"><link rel="stylesheet" href="/app.css"><script defer data-domain="maps.flisk.si" src="https://flisk.sh/a.js"></script></head><body>
 <script src="https://flisk.si/assets/bar.js" data-product="Maps" data-icon="maps" data-accent="#ea4335" data-text="A free map: places, directions, satellite." defer></script>
 <header id="bar">${langPicker(lang)}</header>
 <div id="app"><div id="map" role="region" aria-label="Map"></div>
-<div id="side"><iframe id="sb" title="Search maps.flisk.si" src="${esc(embed)}" allow="clipboard-write"></iframe><div id="chips"><button id="dayout" type="button" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 20V10l7-6 7 6v10"/><path d="M10 20v-5h4v5"/></svg>Day out ideas</button></div><section id="panel" hidden aria-live="polite"></section></div>
+<div id="side"><iframe id="sb" title="Search maps.flisk.si" src="${esc(embed)}" allow="clipboard-write"></iframe><div id="chips"><button id="dayout" type="button" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 20V10l7-6 7 6v10"/><path d="M10 20v-5h4v5"/></svg>Day out ideas</button>${cities.length > 1 ? `<div id="cities" role="group" aria-label="Main cities">${cities.map((c) => `<button type="button" data-lon="${c.lon}" data-lat="${c.lat}">${esc(c.name)}</button>`).join('')}</div>` : ''}</div><section id="panel" hidden aria-live="polite"></section></div>
 <div id="layers"><button id="layer" type="button" aria-label="Switch to satellite" title="Satellite"><span class="thumb sat"></span><span class="lbl">Satellite</span></button></div>
 </div>
-<script>window.FLISK_MAPS=${jsonScript({ self, search, chat })}</script>
+<script>window.FLISK_MAPS=${jsonScript({ self, search, chat, ...(cities[0] ? { start: [cities[0].lon, cities[0].lat] } : {}) })}</script>
 <script src="${MAPLIBRE.js}" integrity="${MAPLIBRE.jsSri}" crossorigin="anonymous"></script>
 <script src="/lang.js" defer></script>
 <script src="/nav.js"></script>
 <script src="/app.js"></script>
 <script src="/trips.js"></script>
-<script src="/dayout.js"></script>${lang === 'hi' ? `<script>${hiScript()}</script>` : ''}</body></html>`;
+<script src="/dayout.js"></script>${script ? `<script>${script}</script>` : ''}</body></html>`;
 }
 
 const PROFILES = { car: 'routed-car', bike: 'routed-bike', foot: 'routed-foot' };
@@ -369,8 +375,8 @@ export async function handle(request, env = {}, deps = {}) {
   if (url.pathname === '/api/reports') return reports(request, url, env, deps, origins(env).self);
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
   const o = origins(env);
-  const lang = url.pathname === '/hi' || url.pathname === '/hi/' ? 'hi' : 'en';
-  if (url.pathname === '/' || lang === 'hi') {
+  if (pathLang(url.pathname) !== undefined) {
+    const lang = langFor(request, url);
     // Count the visitor's country and region for the nightly places run (src/visits.js); never holds the page up.
     const keys = fresh(visitKeys(request));
     const visits = deps.visits || visitsFor(env);
@@ -380,8 +386,9 @@ export async function handle(request, env = {}, deps = {}) {
     }
     // An open place (?place=&name=) also fills the search box with its name, as after picking it.
     const q = String(url.searchParams.get('q') || (url.searchParams.get('place') ? url.searchParams.get('name') : '') || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 200);
-    return new Response(mapPage({ ...o, q, lang }), {
-      headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': csp(o.search), 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'permissions-policy': 'geolocation=(self)', 'cache-control': q ? 'no-store' : 'public, max-age=300' },
+    // The page depends on the visitor (language, country), so only their own browser may keep it: "private".
+    return new Response(mapPage({ ...o, q, lang, cities: citiesFor(request, lang) }), {
+      headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': csp(o.search), 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'permissions-policy': 'geolocation=(self)', 'cache-control': q ? 'no-store' : 'private, max-age=300', vary: 'Accept-Language, Cookie' },
     });
   }
   if (url.pathname === '/api/route') return route(url, deps);
@@ -404,7 +411,7 @@ export async function handle(request, env = {}, deps = {}) {
     }
   }
   if (url.pathname.startsWith('/places/w/')) return worldPlaces(url, deps);
-  if (url.pathname === '/robots.txt') return new Response(`User-agent: *\nAllow: /$\nAllow: /hi/$\nDisallow: /api/\nSitemap: ${o.self}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain' } });
+  if (url.pathname === '/robots.txt') return new Response(`User-agent: *\nAllow: /$\n${Object.values(SEO).filter((v) => v.path !== '/').map((v) => `Allow: ${v.path}$\n`).join('')}Disallow: /api/\nSitemap: ${o.self}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain' } });
   if (url.pathname === '/sitemap.xml') {
     const alt = Object.entries(SEO).map(([k, v]) => `<xhtml:link rel="alternate" hreflang="${k}" href="${o.self}${v.path}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${o.self}/"/>`;
     const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${Object.values(SEO).map((v) => `<url><loc>${o.self}${v.path}</loc>${alt}</url>`).join('')}</urlset>`;

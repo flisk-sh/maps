@@ -4,6 +4,9 @@
 
 export const SITE_LANGS = [
   { code: 'en', native_name: 'English', home_path: '/', label: 'EN' },
+  { code: 'nl', native_name: 'Nederlands', home_path: '/nl/', label: 'NL' },
+  { code: 'de', native_name: 'Deutsch', home_path: '/de/', label: 'DE' },
+  { code: 'uk', native_name: 'Українська', home_path: '/uk/', label: 'UK' },
   { code: 'hi', native_name: 'हिन्दी', home_path: '/hi/', label: 'HI' },
 ];
 
@@ -17,7 +20,7 @@ export function langPicker(current = 'en') {
   const cur = SITE_LANGS.find((l) => l.code === current) || SITE_LANGS[0];
   const rows = SITE_LANGS.map((l) => {
     const on = l.code === cur.code;
-    return `<li><a href="${l.home_path}" lang="${l.code}" hreflang="${l.code}"${on ? ' aria-current="true"' : ''}>${on ? CHECK : '<span class="lang-check" aria-hidden="true"></span>'}<span>${l.native_name}</span></a></li>`;
+    return `<li><a href="${l.code === 'en' ? '/?lang=en' : l.home_path}" lang="${l.code}" hreflang="${l.code}"${on ? ' aria-current="true"' : ''}>${on ? CHECK : '<span class="lang-check" aria-hidden="true"></span>'}<span>${l.native_name}</span></a></li>`;
   }).join('');
   return `<details id="lang" class="lang"><summary aria-label="Language" title="Language">${GLOBE}<span class="lang-cur" lang="${cur.code}">${cur.label}</span></summary><ul class="lang-menu" role="list">${rows}</ul></details>`;
 }

@@ -14,11 +14,11 @@ describe('page', () => {
     expect(c).toContain('frame-src https://search.flisk.si;');
     expect(c).toContain('frame-ancestors https://analytics.flisk.si;');
     const h = await r.text();
-    expect(h).toContain('src="https://search.flisk.si/embed"');
+    expect(h).toContain('src="https://search.flisk.si/embed?lang=en"');
     expect(h).toMatch(/maplibre-gl\.js" integrity="sha384-/);
   });
   test('?q= goes to the search frame, escaped', () => {
-    expect(mapPage({ self: 'x', search: 'https://search.flisk.si', chat: 'c', q: 'a"b' })).toContain('src="https://search.flisk.si/embed?q=a%22b"');
+    expect(mapPage({ self: 'x', search: 'https://search.flisk.si', chat: 'c', q: 'a"b' })).toContain('src="https://search.flisk.si/embed?q=a%22b&amp;lang=en"');
   });
   test('page carries the Flisk analytics snippet in the head', () => {
     const h = mapPage({ self: 's', search: 'https://search.flisk.si', chat: 'c' });

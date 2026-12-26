@@ -18,6 +18,12 @@ The code that uses them, read on December 26, 2026, keeps this:
 - In `VISITS`: how many visits came from each country and region, and the day of the last one. No IP address and nothing about one person.
 - In `COUNTER`: how often each MCP tool was called.
 
+### Topics
+
+The page turns the kind of a place you open into one word from a fixed list, such as "cafe" or "museum", or into nothing. It looks up the kind and nothing else. When you leave the page, that word goes to analytics.flisk.si with the message about scrolling that is sent anyway. The name, the address, the point on the map, the town and the country do not go with it. Analytics counts how many different people met a word on one day. From 5 people on, that number is public on [trends.flisk.si](https://trends.flisk.si). It is stored without your town, country, browser or the time ([its privacy page](https://github.com/flisk-sh/analytics/blob/main/PRIVACY.md)).
+
+Nothing is sent when your browser sends Do Not Track or Global Privacy Control. A doctor, a pharmacy, a place of worship, a school or a bar gives nothing. The list is in [public/topics.js](public/topics.js).
+
 In the browser, `localStorage` (stays on the device until cleared): `flisk-maps-dayout`.
 
 Also in the browser, `sessionStorage` (gone when you close the tab): the places found near the spot where you plan a day out.

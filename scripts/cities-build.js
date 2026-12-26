@@ -47,7 +47,7 @@ const row = (p) => {
 };
 
 const lines = Object.keys(byCountry)
-  .sort()
+  .sort((a, b) => a.localeCompare(b))
   .map((cc) => {
     const all = byCountry[cc].sort((a, b) => b.POP_MIN - a.POP_MIN || b.POP_MAX - a.POP_MAX);
     const largest = all.reduce((a, b) => (b.POP_MAX > a.POP_MAX ? b : a));

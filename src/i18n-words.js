@@ -144,80 +144,156 @@ export const WORDS = {
   'Places come from OpenStreetMap, with ages, indoor or outdoor and seasons as the map has them; a few are checked by hand. Check opening times before you go.': ['De plekken komen uit OpenStreetMap, met leeftijd, binnen of buiten en seizoen zoals de kaart ze heeft; een paar zijn met de hand nagekeken. Controleer de openingstijden voor je gaat.', 'Die Orte stammen aus OpenStreetMap, mit Alter, drinnen oder draußen und Saison, wie die Karte sie kennt; einige sind von Hand geprüft. Prüfe die Öffnungszeiten, bevor du losgehst.', 'Місця взято з OpenStreetMap: вік, приміщення чи просто неба та сезон такі, як на карті; кілька перевірено вручну. Перед виходом перевірте години роботи.'],
 };
 
-// Strings with a number or a name in them: [regex, (match) => translation]. The functions are sent to the browser as source, so
-// they use nothing from this file.
-export const PATTERNS = {
-  nl: [
-    [/^(?=.*(?:\d:\d\d|\boff$))(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|off|\d{1,2}:\d\d|[ ,–+])+$/, (m) => m[0].replace(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|\boff\b/g, (d) => ({ Monday: 'maandag', Tuesday: 'dinsdag', Wednesday: 'woensdag', Thursday: 'donderdag', Friday: 'vrijdag', Saturday: 'zaterdag', Sunday: 'zondag', 'Public holidays': 'feestdagen', off: 'gesloten' }[d]))], // opening hours, and not a place called Friday Harbor
-    [/^(\d+) adults?(?:, (\d+) child(?:ren)? \((.+)\))?$/, (m) => m[1] + (m[1] === '1' ? ' volwassene' : ' volwassenen') + (m[2] ? ', ' + m[2] + (m[2] === '1' ? ' kind' : ' kinderen') + ' (' + m[3].replace(/under 1/g, 'jonger dan 1') + ')' : '')],
-    [/^Child (\d+)$/, (m) => 'Kind ' + m[1]],
-    [/^Remove child (\d+)$/, (m) => 'Kind ' + m[1] + ' verwijderen'],
-    [/^(\d+) years?$/, (m) => m[1] + ' jaar'],
-    [/^Ages (\d+)\+$/, (m) => 'Vanaf ' + m[1] + ' jaar'],
-    [/^(\d+) adults?, no age limit\.$/, (m) => m[1] + (m[1] === '1' ? ' volwassene' : ' volwassenen') + ', geen leeftijdsgrens.'],
-    [/^(\d+) people\. The youngest is (\d+), so every place here is fine from that age\.$/, (m) => m[1] + ' personen. De jongste is ' + m[2] + ', dus elke plek hier kan vanaf die leeftijd.'],
-    [/^For ages (\d+)\+, the youngest is (\d+)$/, (m) => 'Vanaf ' + m[1] + ' jaar, de jongste is ' + m[2]],
-    [/^(\d+) within (\d+) km$/, (m) => m[1] + ' binnen ' + m[2] + ' km'],
-    [/^(.*) · ([\d.]+) km away$/, (m) => m[1] + ' · ' + m[2] + ' km verderop'],
-    [/^Show all (\d+)$/, (m) => 'Alle ' + m[1] + ' tonen'],
-    [/^Near you$/, () => 'Bij jou in de buurt'],
-    [/^Near the middle of the map ·$/, () => 'Rond het midden van de kaart ·'],
-    [/^Forecast: (sunny|cloudy|rain)(?:, (\d+)% chance of rain)?(?:, up to (-?\d+)°C)?\.( Outdoor-only places are hidden\.)?$/, (m) => 'Verwachting: ' + { sunny: 'zonnig', cloudy: 'bewolkt', rain: 'regen' }[m[1]] + (m[2] ? ', ' + m[2] + '% kans op regen' : '') + (m[3] ? ', tot ' + m[3] + ' °C' : '') + '.' + (m[4] ? ' Plekken die alleen buiten zijn, zijn verborgen.' : '')],
-    [/^([\d.]+ k?m) · arrive (.+)$/, (m) => m[1] + ' · aankomst ' + m[2]],
-    [/^(?:Arrive in|In) ([\d.]+ k?m)$/, (m) => 'Over ' + m[1]],
-    [/^(?:(\d+) h )?(\d+) min$/, (m) => (m[1] ? m[1] + ' u ' : '') + m[2] + ' min'],
-    [/^Wheelchair access: (.+)$/, (m) => 'Rolstoeltoegankelijk: ' + ({ yes: 'ja', no: 'nee', limited: 'beperkt' }[m[1]] || m[1])],
-    [/^No place found for “(.+)”$/, (m) => 'Geen plaats gevonden voor “' + m[1] + '”'],
-    [/^Do not rely on this route in (.+)\.$/, (m) => 'Vertrouw niet op deze route in ' + ({ Ukraine: 'Oekraïne' }[m[1]] || m[1]) + '.'],
+// Strings with a number or a name in them: [regex, Dutch, German, Ukrainian], each (match) => translation, or null where that
+// language has its own row. The functions are sent to the browser as source, so they use nothing from this file.
+const PATTERN_ROWS = [
+  // opening hours, and not a place called Friday Harbor
+  [
+    /^(?=.*(?:\d:\d\d|\boff$))(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|off|\d{1,2}:\d\d|[ ,–+])+$/,
+    (m) => m[0].replace(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|\boff\b/g, (d) => ({ Monday: 'maandag', Tuesday: 'dinsdag', Wednesday: 'woensdag', Thursday: 'donderdag', Friday: 'vrijdag', Saturday: 'zaterdag', Sunday: 'zondag', 'Public holidays': 'feestdagen', off: 'gesloten' }[d])),
+    (m) => m[0].replace(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|\boff\b/g, (d) => ({ Monday: 'Montag', Tuesday: 'Dienstag', Wednesday: 'Mittwoch', Thursday: 'Donnerstag', Friday: 'Freitag', Saturday: 'Samstag', Sunday: 'Sonntag', 'Public holidays': 'Feiertage', off: 'geschlossen' }[d])),
+    (m) => m[0].replace(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|\boff\b/g, (d) => ({ Monday: 'понеділок', Tuesday: 'вівторок', Wednesday: 'середа', Thursday: 'четвер', Friday: 'п’ятниця', Saturday: 'субота', Sunday: 'неділя', 'Public holidays': 'свята', off: 'зачинено' }[d])),
   ],
-  de: [
-    [/^(?=.*(?:\d:\d\d|\boff$))(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|off|\d{1,2}:\d\d|[ ,–+])+$/, (m) => m[0].replace(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|\boff\b/g, (d) => ({ Monday: 'Montag', Tuesday: 'Dienstag', Wednesday: 'Mittwoch', Thursday: 'Donnerstag', Friday: 'Freitag', Saturday: 'Samstag', Sunday: 'Sonntag', 'Public holidays': 'Feiertage', off: 'geschlossen' }[d]))], // opening hours, and not a place called Friday Harbor
-    [/^(\d+) adults?(?:, (\d+) child(?:ren)? \((.+)\))?$/, (m) => m[1] + (m[1] === '1' ? ' Erwachsener' : ' Erwachsene') + (m[2] ? ', ' + m[2] + (m[2] === '1' ? ' Kind' : ' Kinder') + ' (' + m[3].replace(/under 1/g, 'unter 1') + ')' : '')],
-    [/^Child (\d+)$/, (m) => 'Kind ' + m[1]],
-    [/^Remove child (\d+)$/, (m) => 'Kind ' + m[1] + ' entfernen'],
-    [/^(\d+) years?$/, (m) => m[1] + (m[1] === '1' ? ' Jahr' : ' Jahre')],
-    [/^Ages (\d+)\+$/, (m) => 'Ab ' + m[1] + ' Jahren'],
-    [/^(\d+) adults?, no age limit\.$/, (m) => m[1] + (m[1] === '1' ? ' Erwachsener' : ' Erwachsene') + ', keine Altersgrenze.'],
-    [/^(\d+) people\. The youngest is (\d+), so every place here is fine from that age\.$/, (m) => m[1] + ' Personen. Das jüngste Kind ist ' + m[2] + ', jeder Ort hier passt ab diesem Alter.'],
-    [/^For ages (\d+)\+, the youngest is (\d+)$/, (m) => 'Ab ' + m[1] + ' Jahren, das jüngste Kind ist ' + m[2]],
-    [/^(\d+) within (\d+) km$/, (m) => m[1] + ' im Umkreis von ' + m[2] + ' km'],
-    [/^(.*) · ([\d.]+) km away$/, (m) => m[1] + ' · ' + m[2] + ' km entfernt'],
-    [/^Show all (\d+)$/, (m) => 'Alle ' + m[1] + ' anzeigen'],
-    [/^Near you$/, () => 'In deiner Nähe'],
-    [/^Near the middle of the map ·$/, () => 'Rund um die Kartenmitte ·'],
-    [/^Forecast: (sunny|cloudy|rain)(?:, (\d+)% chance of rain)?(?:, up to (-?\d+)°C)?\.( Outdoor-only places are hidden\.)?$/, (m) => 'Vorhersage: ' + { sunny: 'sonnig', cloudy: 'bewölkt', rain: 'Regen' }[m[1]] + (m[2] ? ', Regenwahrscheinlichkeit ' + m[2] + ' %' : '') + (m[3] ? ', bis ' + m[3] + ' °C' : '') + '.' + (m[4] ? ' Orte nur im Freien sind ausgeblendet.' : '')],
-    [/^([\d.]+ k?m) · arrive (.+)$/, (m) => m[1] + ' · Ankunft ' + m[2]],
-    [/^(?:Arrive in|In) ([\d.]+ k?m)$/, (m) => 'In ' + m[1]],
-    [/^(?:(\d+) h )?(\d+) min$/, (m) => (m[1] ? m[1] + ' Std. ' : '') + m[2] + ' Min.'],
-    [/^Wheelchair access: (.+)$/, (m) => 'Rollstuhlgerecht: ' + ({ yes: 'ja', no: 'nein', limited: 'eingeschränkt' }[m[1]] || m[1])],
-    [/^No place found for “(.+)”$/, (m) => 'Kein Ort gefunden für „' + m[1] + '“'],
-    [/^Do not rely on this route in (.+)\.$/, (m) => 'Verlass dich nicht auf diese Route (' + m[1] + ').'],
+  [
+    /^(\d+) adults?(?:, (\d+) child(?:ren)? \((.+)\))?$/,
+    (m) => m[1] + (m[1] === '1' ? ' volwassene' : ' volwassenen') + (m[2] ? ', ' + m[2] + (m[2] === '1' ? ' kind' : ' kinderen') + ' (' + m[3].replace(/under 1/g, 'jonger dan 1') + ')' : ''),
+    (m) => m[1] + (m[1] === '1' ? ' Erwachsener' : ' Erwachsene') + (m[2] ? ', ' + m[2] + (m[2] === '1' ? ' Kind' : ' Kinder') + ' (' + m[3].replace(/under 1/g, 'unter 1') + ')' : ''),
+    (m) => 'Дорослих: ' + m[1] + (m[2] ? ', дітей: ' + m[2] + ' (' + m[3].replace(/under 1/g, 'до 1 року') + ')' : ''),
   ],
-  uk: [
-    [/^(?=.*(?:\d:\d\d|\boff$))(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|off|\d{1,2}:\d\d|[ ,–+])+$/, (m) => m[0].replace(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|\boff\b/g, (d) => ({ Monday: 'понеділок', Tuesday: 'вівторок', Wednesday: 'середа', Thursday: 'четвер', Friday: 'п’ятниця', Saturday: 'субота', Sunday: 'неділя', 'Public holidays': 'свята', off: 'зачинено' }[d]))], // opening hours, and not a place called Friday Harbor
-    [/^(\d+) adults?(?:, (\d+) child(?:ren)? \((.+)\))?$/, (m) => 'Дорослих: ' + m[1] + (m[2] ? ', дітей: ' + m[2] + ' (' + m[3].replace(/under 1/g, 'до 1 року') + ')' : '')],
-    [/^Child (\d+)$/, (m) => 'Дитина ' + m[1]],
-    [/^Remove child (\d+)$/, (m) => 'Прибрати дитину ' + m[1]],
-    [/^(\d+) years?$/, (m) => { const n = +m[1], d = n % 10, h = n % 100; return n + (d === 1 && h !== 11 ? ' рік' : d >= 2 && d <= 4 && (h < 12 || h > 14) ? ' роки' : ' років'); }],
-    [/^Ages (\d+)\+$/, (m) => 'Вік: від ' + m[1]],
-    [/^(\d+) adults?, no age limit\.$/, (m) => 'Дорослих: ' + m[1] + ', без обмежень за віком.'],
-    [/^(\d+) people\. The youngest is (\d+), so every place here is fine from that age\.$/, (m) => 'Усього людей: ' + m[1] + '. Вік наймолодшої дитини: ' + m[2] + ', тож кожне місце тут підходить із цього віку.'],
-    [/^For ages (\d+)\+, the youngest is (\d+)$/, (m) => 'Вік від ' + m[1] + ', а наймолодшій дитині ' + m[2]],
-    [/^(\d+) within (\d+) km$/, (m) => m[1] + ' у межах ' + m[2] + ' км'],
-    [/^(.*) · ([\d.]+) km away$/, (m) => m[1] + ' · ' + m[2] + ' км звідси'],
-    [/^Show all (\d+)$/, (m) => 'Показати всі ' + m[1]],
-    [/^Near you$/, () => 'Поруч із вами'],
-    [/^Near the middle of the map ·$/, () => 'Біля центру карти ·'],
-    [/^Forecast: (sunny|cloudy|rain)(?:, (\d+)% chance of rain)?(?:, up to (-?\d+)°C)?\.( Outdoor-only places are hidden\.)?$/, (m) => 'Прогноз: ' + { sunny: 'сонячно', cloudy: 'хмарно', rain: 'дощ' }[m[1]] + (m[2] ? ', імовірність дощу ' + m[2] + '%' : '') + (m[3] ? ', до ' + m[3] + ' °C' : '') + '.' + (m[4] ? ' Місця лише просто неба приховано.' : '')],
-    [/^([\d.]+) (k?)m · arrive (.+)$/, (m) => m[1] + (m[2] ? ' км' : ' м') + ' · прибуття ' + m[3]],
-    [/^(?:Arrive in|In) ([\d.]+) (k?)m$/, (m) => 'Через ' + m[1] + (m[2] ? ' км' : ' м')],
-    [/^(?:(\d+) h )?(\d+) min$/, (m) => (m[1] ? m[1] + ' год ' : '') + m[2] + ' хв'],
-    [/^([\d.]+) (k?)m$/, (m) => m[1] + (m[2] ? ' км' : ' м')],
-    [/^Wheelchair access: (.+)$/, (m) => 'Доступ на візку: ' + ({ yes: 'є', no: 'немає', limited: 'обмежений' }[m[1]] || m[1])],
-    [/^No place found for “(.+)”$/, (m) => 'Місць не знайдено: «' + m[1] + '»'],
-    [/^Do not rely on this route in (.+)\.$/, (m) => 'Не покладайтеся на цей маршрут (' + ({ Ukraine: 'Україна' }[m[1]] || m[1]) + ').'],
+  [
+    /^Child (\d+)$/,
+    (m) => 'Kind ' + m[1],
+    (m) => 'Kind ' + m[1],
+    (m) => 'Дитина ' + m[1],
   ],
-};
+  [
+    /^Remove child (\d+)$/,
+    (m) => 'Kind ' + m[1] + ' verwijderen',
+    (m) => 'Kind ' + m[1] + ' entfernen',
+    (m) => 'Прибрати дитину ' + m[1],
+  ],
+  [
+    /^(\d+) years?$/,
+    (m) => m[1] + ' jaar',
+    (m) => m[1] + (m[1] === '1' ? ' Jahr' : ' Jahre'),
+    (m) => { const n = +m[1], d = n % 10, h = n % 100; return n + (d === 1 && h !== 11 ? ' рік' : d >= 2 && d <= 4 && (h < 12 || h > 14) ? ' роки' : ' років'); },
+  ],
+  [
+    /^Ages (\d+)\+$/,
+    (m) => 'Vanaf ' + m[1] + ' jaar',
+    (m) => 'Ab ' + m[1] + ' Jahren',
+    (m) => 'Вік: від ' + m[1],
+  ],
+  [
+    /^(\d+) adults?, no age limit\.$/,
+    (m) => m[1] + (m[1] === '1' ? ' volwassene' : ' volwassenen') + ', geen leeftijdsgrens.',
+    (m) => m[1] + (m[1] === '1' ? ' Erwachsener' : ' Erwachsene') + ', keine Altersgrenze.',
+    (m) => 'Дорослих: ' + m[1] + ', без обмежень за віком.',
+  ],
+  [
+    /^(\d+) people\. The youngest is (\d+), so every place here is fine from that age\.$/,
+    (m) => m[1] + ' personen. De jongste is ' + m[2] + ', dus elke plek hier kan vanaf die leeftijd.',
+    (m) => m[1] + ' Personen. Das jüngste Kind ist ' + m[2] + ', jeder Ort hier passt ab diesem Alter.',
+    (m) => 'Усього людей: ' + m[1] + '. Вік наймолодшої дитини: ' + m[2] + ', тож кожне місце тут підходить із цього віку.',
+  ],
+  [
+    /^For ages (\d+)\+, the youngest is (\d+)$/,
+    (m) => 'Vanaf ' + m[1] + ' jaar, de jongste is ' + m[2],
+    (m) => 'Ab ' + m[1] + ' Jahren, das jüngste Kind ist ' + m[2],
+    (m) => 'Вік від ' + m[1] + ', а наймолодшій дитині ' + m[2],
+  ],
+  [
+    /^(\d+) within (\d+) km$/,
+    (m) => m[1] + ' binnen ' + m[2] + ' km',
+    (m) => m[1] + ' im Umkreis von ' + m[2] + ' km',
+    (m) => m[1] + ' у межах ' + m[2] + ' км',
+  ],
+  [
+    /^(.*) · ([\d.]+) km away$/,
+    (m) => m[1] + ' · ' + m[2] + ' km verderop',
+    (m) => m[1] + ' · ' + m[2] + ' km entfernt',
+    (m) => m[1] + ' · ' + m[2] + ' км звідси',
+  ],
+  [
+    /^Show all (\d+)$/,
+    (m) => 'Alle ' + m[1] + ' tonen',
+    (m) => 'Alle ' + m[1] + ' anzeigen',
+    (m) => 'Показати всі ' + m[1],
+  ],
+  [
+    /^Near you$/,
+    () => 'Bij jou in de buurt',
+    () => 'In deiner Nähe',
+    () => 'Поруч із вами',
+  ],
+  [
+    /^Near the middle of the map ·$/,
+    () => 'Rond het midden van de kaart ·',
+    () => 'Rund um die Kartenmitte ·',
+    () => 'Біля центру карти ·',
+  ],
+  [
+    /^Forecast: (sunny|cloudy|rain)(?:, (\d+)% chance of rain)?(?:, up to (-?\d+)°C)?\.( Outdoor-only places are hidden\.)?$/,
+    (m) => 'Verwachting: ' + { sunny: 'zonnig', cloudy: 'bewolkt', rain: 'regen' }[m[1]] + (m[2] ? ', ' + m[2] + '% kans op regen' : '') + (m[3] ? ', tot ' + m[3] + ' °C' : '') + '.' + (m[4] ? ' Plekken die alleen buiten zijn, zijn verborgen.' : ''),
+    (m) => 'Vorhersage: ' + { sunny: 'sonnig', cloudy: 'bewölkt', rain: 'Regen' }[m[1]] + (m[2] ? ', Regenwahrscheinlichkeit ' + m[2] + ' %' : '') + (m[3] ? ', bis ' + m[3] + ' °C' : '') + '.' + (m[4] ? ' Orte nur im Freien sind ausgeblendet.' : ''),
+    (m) => 'Прогноз: ' + { sunny: 'сонячно', cloudy: 'хмарно', rain: 'дощ' }[m[1]] + (m[2] ? ', імовірність дощу ' + m[2] + '%' : '') + (m[3] ? ', до ' + m[3] + ' °C' : '') + '.' + (m[4] ? ' Місця лише просто неба приховано.' : ''),
+  ],
+  [
+    /^([\d.]+) (k?)m · arrive (.+)$/,
+    null,
+    null,
+    (m) => m[1] + (m[2] ? ' км' : ' м') + ' · прибуття ' + m[3],
+  ],
+  [
+    /^(?:Arrive in|In) ([\d.]+) (k?)m$/,
+    null,
+    null,
+    (m) => 'Через ' + m[1] + (m[2] ? ' км' : ' м'),
+  ],
+  [
+    /^([\d.]+ k?m) · arrive (.+)$/,
+    (m) => m[1] + ' · aankomst ' + m[2],
+    (m) => m[1] + ' · Ankunft ' + m[2],
+    null,
+  ],
+  [
+    /^(?:Arrive in|In) ([\d.]+ k?m)$/,
+    (m) => 'Over ' + m[1],
+    (m) => 'In ' + m[1],
+    null,
+  ],
+  [
+    /^(?:(\d+) h )?(\d+) min$/,
+    (m) => (m[1] ? m[1] + ' u ' : '') + m[2] + ' min',
+    (m) => (m[1] ? m[1] + ' Std. ' : '') + m[2] + ' Min.',
+    (m) => (m[1] ? m[1] + ' год ' : '') + m[2] + ' хв',
+  ],
+  [
+    /^([\d.]+) (k?)m$/,
+    null,
+    null,
+    (m) => m[1] + (m[2] ? ' км' : ' м'),
+  ],
+  [
+    /^Wheelchair access: (.+)$/,
+    (m) => 'Rolstoeltoegankelijk: ' + ({ yes: 'ja', no: 'nee', limited: 'beperkt' }[m[1]] || m[1]),
+    (m) => 'Rollstuhlgerecht: ' + ({ yes: 'ja', no: 'nein', limited: 'eingeschränkt' }[m[1]] || m[1]),
+    (m) => 'Доступ на візку: ' + ({ yes: 'є', no: 'немає', limited: 'обмежений' }[m[1]] || m[1]),
+  ],
+  [
+    /^No place found for “(.+)”$/,
+    (m) => 'Geen plaats gevonden voor “' + m[1] + '”',
+    (m) => 'Kein Ort gefunden für „' + m[1] + '“',
+    (m) => 'Місць не знайдено: «' + m[1] + '»',
+  ],
+  [
+    /^Do not rely on this route in (.+)\.$/,
+    (m) => 'Vertrouw niet op deze route in ' + ({ Ukraine: 'Oekraïne' }[m[1]] || m[1]) + '.',
+    (m) => 'Verlass dich nicht auf diese Route (' + m[1] + ').',
+    (m) => 'Не покладайтеся на цей маршрут (' + ({ Ukraine: 'Україна' }[m[1]] || m[1]) + ').',
+  ],
+];
+export const PATTERNS = Object.fromEntries(WORD_LANGS.map((lang, i) => [lang, PATTERN_ROWS.filter((row) => row[i + 1]).map((row) => [row[0], row[i + 1]])]));
 
 // Title and description of the page in each language.
 export const HEAD = {

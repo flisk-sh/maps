@@ -13,6 +13,8 @@ A free map in the browser, like Google Maps, on open data. A Cloudflare Worker p
 
 ## Use it from Claude
 
+<a href="https://mcps.flisk.si/#flisk-maps"><img width="380" height="200" src="https://mcps.flisk.si/card/flisk-maps.svg" alt="Flisk Maps MCP server"></a>
+
 A read-only MCP server (no sign-in) at `https://maps.flisk.si/mcp`. Tool calls are counted: a tool name and a total in a Durable Object, nothing about the call. The total is public at `GET /api/count` as `{"made": N}`.
 
 - `get_directions`: distance, duration and turn-by-turn steps between two places by car, bike or on foot. `from` and `to` are place names or `lat,lon` coordinates (latitude first).

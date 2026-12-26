@@ -1,6 +1,6 @@
 # Privacy
 
-<!-- gel:privacy facts=c0343098 -->
+<!-- gel:privacy facts=6804f9f1 -->
 
 This page says what this app stores and who it talks to. GEL wrote it from what the code does, so it only lists what the code shows. Where GEL could not read a fact, the page says so.
 
@@ -12,11 +12,21 @@ The database holds these tables and fields:
 
 Durable Object: `COUNTER`, `REPORTS`, `VISITS`. It is in use, but GEL could not read what is kept in it.
 
+The code that uses them, read on December 26, 2026, keeps this:
+
+- In `REPORTS`: each road report that somebody sends, with its kind, place and time. It counts for 3 to 12 hours, and an expired one is removed when the next report comes in. To limit how many reports one person sends, a hash of the sender's IP address is kept with the times of their reports. The code does not delete that hash.
+- In `VISITS`: how many visits came from each country and region, and the day of the last one. No IP address and nothing about one person.
+- In `COUNTER`: how often each MCP tool was called.
+
 In the browser, `localStorage` (stays on the device until cleared): `flisk-maps-dayout`.
+
+Also in the browser, `sessionStorage` (gone when you close the tab): the places found near the spot where you plan a day out.
 
 ## Cookies
 
-GEL found no cookie names in the code it can read. This does not mean no cookie is set: a name built at run time is unread.
+The app sets this cookie:
+
+- `flisk_lang`: kept for 365 days
 
 ## Other services
 
@@ -34,6 +44,13 @@ The code calls or loads these hosts:
 - server.arcgisonline.com
 - tiles.openfreemap.org
 
+Two more get something you enter:
+
+- routing.openstreetmap.de: for directions, our server sends it the start and the destination. It does not get your IP address.
+- search.flisk.si: your browser sends it what you search for and the points you choose on the map.
+
+Where we have no list of places for an area, your browser asks a public Overpass server for them. That server receives your IP address and the area.
+
 The typeface, Flisk Sans, loads from GitHub (raw.githubusercontent.com, with its stylesheet from flisk.si), so GitHub receives your IP address.
 
 ## Signing in
@@ -48,4 +65,6 @@ GEL found nothing here in the code it can read.
 
 Questions or a request to remove your data: open an issue at https://github.com/flisk-sh/maps/issues.
 
-Last generated: 2026-12-23
+Last generated: 2026-12-26
+
+<!-- gel:wrote 0431cd8e 399c5dee 54135730 effc03e1 d486fe0b c3ceec8a bacbaf56 3ec476a8 63b0c380 3baf2d24 6678c2c7 752380ae bab86649 5b3d8356 b3b64530 201e0b66 ef758c01 ccd54f30 7eff60b3 afd9f41b b44c2668 cdd39eb2 ad65c603 780c9a20 84cb2cdf f3f89b96 834b1946 79737c4f c7dfc554 a5263003 -->

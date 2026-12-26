@@ -10,7 +10,7 @@ Bun.serve({
   port,
   async fetch(req) {
     const path = new URL(req.url).pathname;
-    if (/^\/[\w.-]+\.(js|css|png|ico)$/.test(path) || /^\/places\/[a-z]{2,}\/[\w.-]+\.json$/.test(path)) {
+    if (/^\/(vendor\/[\w-]+\/)?[\w.-]+\.(js|css|png|ico)$/.test(path) || /^\/places\/[a-z]{2,}\/[\w.-]+\.json$/.test(path)) {
       const f = Bun.file(new URL(`.${path}`, pub));
       if (await f.exists()) return new Response(f);
     }
@@ -23,6 +23,8 @@ Bun.serve({
       const f = Bun.file(new URL(`.${p}`, pub));
       return (await f.exists()) ? new Response(f) : new Response('no', { status: 404 });
     };
+    // Cloudflare says where a visitor is; locally ?country=NL (or COUNTRY=NL for every page) does.
+    req.cf = { country: new URL(req.url).searchParams.get('country') || process.env.COUNTRY };
     return handle(req, env, { cache: null, reports, assets });
   },
 });

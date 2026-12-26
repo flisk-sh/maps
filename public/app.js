@@ -31,8 +31,9 @@
   const map = new maplibregl.Map({
     container: 'map',
     style: 'https://tiles.openfreemap.org/styles/liberty',
-    center: [14.5058, 46.0569],
-    zoom: 12,
+    // The main city of the visitor's country (src/lang.js); the whole world when the country is not known.
+    center: C.start || [10, 25],
+    zoom: C.start ? 11 : 1.8,
     hash: 'map',
     attributionControl: { compact: true, customAttribution: 'Search by <a href="https://photon.komoot.io">Photon</a> · Routes by <a href="https://routing.openstreetmap.de">FOSSGIS</a>' },
   });
@@ -661,6 +662,12 @@
     $('#layer .thumb').className = `thumb ${sat ? 'std' : 'sat'}`;
     $('#layer .lbl').textContent = sat ? 'Map' : 'Satellite';
     $('#layer').setAttribute('aria-label', sat ? 'Switch to map' : 'Switch to satellite');
+  });
+
+  // ---- the main cities of the visitor's country: a click moves the map there ----
+  $('#cities')?.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) map.flyTo({ center: [+b.dataset.lon, +b.dataset.lat], zoom: 11, essential: true });
   });
 
   // For public/dayout.js: open a place card, close it, and where "here" is (the user's position, else the map's centre).

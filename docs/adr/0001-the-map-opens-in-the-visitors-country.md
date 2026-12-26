@@ -1,6 +1,6 @@
 # 0001. The map opens in the visitor's country and language
 
-- Status: proposed, with [ADR-0016 of the organisation](https://github.com/flisk-sh/.github/blob/main/docs/adr/0016-the-browser-picks-the-language-the-country-picks-the-cities.md)
+- Status: accepted by the owner on 2026-12-26, with [ADR-0016 of the organisation](https://github.com/flisk-sh/.github/blob/main/docs/adr/0016-the-browser-picks-the-language-the-country-picks-the-cities.md)
 - Date: 2026-12-26
 
 ## Context

@@ -7,13 +7,22 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const LANGS = ['nl', 'de', 'uk', 'hi'];
 const MAX = 6;
-// Names Natural Earth has not caught up with, by Wikidata id.
+// Names that are old, wrong or doubled in the source, by Wikidata id.
 const FIX = {
   Q1520: { en: 'Astana', nl: 'Astana', de: 'Astana', uk: 'Астана', hi: 'अस्ताना' },
-  Q60: { en: 'New York', nl: 'New York', de: 'New York' },
+  Q60: { en: 'New York', nl: 'New York', de: 'New York', hi: 'न्यूयॉर्क' },
   Q1899: { nl: 'Kyiv', de: 'Kyjiw' },
   Q42308: { nl: 'Charkiv' },
   Q1874: { en: 'Odesa', nl: 'Odesa', de: 'Odesa' },
+  Q1156: { nl: 'Mumbai' },
+  Q35493: { nl: 'Almaty' },
+  Q8818: { hi: 'वालेंसिया' },
+  Q16554: { hi: 'डेनवर' },
+  Q9832: { hi: 'आइंडहोवन' }, // the source says Amsterdam
+  Q319660: { hi: 'म्बुजी-मायी' }, // the source says Gandajika
+  Q205327: { hi: 'कनांगा' }, // the source says Mwene-Ditu
+  Q12825018: { en: 'Colón', nl: 'Colón', de: 'Colón', uk: 'Колон', hi: 'कोलोन' }, // the source says Bucaramanga, in Colombia
+  Q833016: { en: 'Tacuarembó', nl: 'Tacuarembó', de: 'Tacuarembó', uk: 'Такуарембо', hi: 'ताकुआरेम्बो' }, // the source says Rivera
 };
 const SKIP = new Set(['Q378879']); // Saidu Sharif: its number of people is wrong in the source
 
@@ -22,7 +31,7 @@ if (!file) throw new Error('usage: bun scripts/cities-build.js <ne_10m_populated
 const byCountry = {};
 for (const { properties: p } of JSON.parse(readFileSync(file, 'utf8')).features) {
   const cc = p.ADM0NAME === 'Kosovo' ? 'XK' : p.ISO_A2;
-  if (!/^[A-Z]{2}$/.test(cc) || SKIP.has(p.WIKIDATAID)) continue;
+  if (!/^[A-Z]{2}$/.test(cc) || cc === 'AQ' || SKIP.has(p.WIKIDATAID)) continue;
   (byCountry[cc] ||= []).push(p);
 }
 

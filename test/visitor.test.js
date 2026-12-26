@@ -76,6 +76,7 @@ describe('which cities a visitor gets', () => {
   });
   test('every city has real coordinates and no country has more than six', () => {
     for (const [cc, rows] of Object.entries(CITIES)) {
+      for (const l of ['nl', 'de', 'uk', 'hi']) expect(new Set(rows.map((r) => r[3]?.[l] || r[2])).size, `${cc} ${l}: two cities with one name`).toBe(rows.length);
       expect(rows.length, cc).toBeGreaterThan(0);
       expect(rows.length, cc).toBeLessThanOrEqual(6);
       for (const [lon, lat, name] of rows) expect(Math.abs(lon) <= 180 && Math.abs(lat) <= 90 && name.length > 0, `${cc} ${name}`).toBe(true);
@@ -94,6 +95,9 @@ describe('Dutch, German and Ukrainian', () => {
       expect(() => new Function(wordScript(l))).not.toThrow();
       expect(wordScript(l)).not.toContain('</script');
     }
+  });
+  test('a place named after a day keeps its name', () => {
+    for (const l of WORD_LANGS) for (const s of ['Friday Harbor', 'Sunday Market', 'Saturday, 5th Avenue']) expect(PATTERNS[l].some(([re]) => re.test(s)), s).toBe(false);
   });
   test('each pattern gives an answer that no pattern changes again: the page would translate it forever', () => {
     const samples = ['Child 2', 'Remove child 1', '1 year', '3 years', '12 years', 'Ages 4+', '1 adult, no age limit.', '2 adults, 2 children (under 1, 3)', '4 people. The youngest is 3, so every place here is fine from that age.', 'For ages 6+, the youngest is 3', '12 within 25 km', 'Zoo · Breda · 3.2 km away', 'Show all 40', 'Near you', 'Near the middle of the map ·', 'Forecast: rain, 80% chance of rain, up to 9°C. Outdoor-only places are hidden.', '12 km · arrive 14:05', 'Arrive in 300 m', 'Monday–Friday 08:00–18:00', 'Sunday off', '1 h 5 min', '45 min', 'Wheelchair access: yes', 'No place found for “x”', 'Do not rely on this route in Ukraine.'];

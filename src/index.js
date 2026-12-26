@@ -91,7 +91,7 @@ export const seoHead = (self, lang = 'en') => {
 };
 
 export function mapPage({ self, search, chat, q = '', lang = 'en', cities = [] }) {
-  const ask = [q && `q=${encodeURIComponent(q)}`, WORD_LANGS.includes(lang) && `lang=${lang}`].filter(Boolean).join('&'); // search has no Hindi
+  const ask = [q && `q=${encodeURIComponent(q)}`, lang !== 'hi' && `lang=${lang}`].filter(Boolean).join('&'); // search has no Hindi
   const embed = `${search}/embed${ask ? `?${ask}` : ''}`;
   const script = lang === 'hi' ? hiScript() : WORD_LANGS.includes(lang) ? wordScript(lang) : '';
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${seoHead(self, lang)}<link rel="icon" href="${FAVICON}"><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin><link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1"><link rel="stylesheet" href="${MAPLIBRE.css}" integrity="${MAPLIBRE.cssSri}" crossorigin="anonymous"><link rel="stylesheet" href="/app.css"><script defer data-domain="maps.flisk.si" src="https://flisk.sh/a.js"></script></head><body>

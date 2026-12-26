@@ -148,7 +148,7 @@ export const WORDS = {
 // they use nothing from this file.
 export const PATTERNS = {
   nl: [
-    [/^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays)[ ,–].*$/, (m) => m[0].replace(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|\boff\b/g, (d) => ({ Monday: 'maandag', Tuesday: 'dinsdag', Wednesday: 'woensdag', Thursday: 'donderdag', Friday: 'vrijdag', Saturday: 'zaterdag', Sunday: 'zondag', 'Public holidays': 'feestdagen', off: 'gesloten' }[d]))], // opening hours
+    [/^(?=.*(?:\d:\d\d|\boff$))(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|off|\d{1,2}:\d\d|[ ,–+])+$/, (m) => m[0].replace(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|\boff\b/g, (d) => ({ Monday: 'maandag', Tuesday: 'dinsdag', Wednesday: 'woensdag', Thursday: 'donderdag', Friday: 'vrijdag', Saturday: 'zaterdag', Sunday: 'zondag', 'Public holidays': 'feestdagen', off: 'gesloten' }[d]))], // opening hours, and not a place called Friday Harbor
     [/^(\d+) adults?(?:, (\d+) child(?:ren)? \((.+)\))?$/, (m) => m[1] + (m[1] === '1' ? ' volwassene' : ' volwassenen') + (m[2] ? ', ' + m[2] + (m[2] === '1' ? ' kind' : ' kinderen') + ' (' + m[3].replace(/under 1/g, 'jonger dan 1') + ')' : '')],
     [/^Child (\d+)$/, (m) => 'Kind ' + m[1]],
     [/^Remove child (\d+)$/, (m) => 'Kind ' + m[1] + ' verwijderen'],
@@ -171,7 +171,7 @@ export const PATTERNS = {
     [/^Do not rely on this route in (.+)\.$/, (m) => 'Vertrouw niet op deze route in ' + ({ Ukraine: 'Oekraïne' }[m[1]] || m[1]) + '.'],
   ],
   de: [
-    [/^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays)[ ,–].*$/, (m) => m[0].replace(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|\boff\b/g, (d) => ({ Monday: 'Montag', Tuesday: 'Dienstag', Wednesday: 'Mittwoch', Thursday: 'Donnerstag', Friday: 'Freitag', Saturday: 'Samstag', Sunday: 'Sonntag', 'Public holidays': 'Feiertage', off: 'geschlossen' }[d]))], // opening hours
+    [/^(?=.*(?:\d:\d\d|\boff$))(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|off|\d{1,2}:\d\d|[ ,–+])+$/, (m) => m[0].replace(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|\boff\b/g, (d) => ({ Monday: 'Montag', Tuesday: 'Dienstag', Wednesday: 'Mittwoch', Thursday: 'Donnerstag', Friday: 'Freitag', Saturday: 'Samstag', Sunday: 'Sonntag', 'Public holidays': 'Feiertage', off: 'geschlossen' }[d]))], // opening hours, and not a place called Friday Harbor
     [/^(\d+) adults?(?:, (\d+) child(?:ren)? \((.+)\))?$/, (m) => m[1] + (m[1] === '1' ? ' Erwachsener' : ' Erwachsene') + (m[2] ? ', ' + m[2] + (m[2] === '1' ? ' Kind' : ' Kinder') + ' (' + m[3].replace(/under 1/g, 'unter 1') + ')' : '')],
     [/^Child (\d+)$/, (m) => 'Kind ' + m[1]],
     [/^Remove child (\d+)$/, (m) => 'Kind ' + m[1] + ' entfernen'],
@@ -194,7 +194,7 @@ export const PATTERNS = {
     [/^Do not rely on this route in (.+)\.$/, (m) => 'Verlass dich nicht auf diese Route (' + m[1] + ').'],
   ],
   uk: [
-    [/^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays)[ ,–].*$/, (m) => m[0].replace(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|\boff\b/g, (d) => ({ Monday: 'понеділок', Tuesday: 'вівторок', Wednesday: 'середа', Thursday: 'четвер', Friday: 'п’ятниця', Saturday: 'субота', Sunday: 'неділя', 'Public holidays': 'свята', off: 'зачинено' }[d]))], // opening hours
+    [/^(?=.*(?:\d:\d\d|\boff$))(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|off|\d{1,2}:\d\d|[ ,–+])+$/, (m) => m[0].replace(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Public holidays|\boff\b/g, (d) => ({ Monday: 'понеділок', Tuesday: 'вівторок', Wednesday: 'середа', Thursday: 'четвер', Friday: 'п’ятниця', Saturday: 'субота', Sunday: 'неділя', 'Public holidays': 'свята', off: 'зачинено' }[d]))], // opening hours, and not a place called Friday Harbor
     [/^(\d+) adults?(?:, (\d+) child(?:ren)? \((.+)\))?$/, (m) => 'Дорослих: ' + m[1] + (m[2] ? ', дітей: ' + m[2] + ' (' + m[3].replace(/under 1/g, 'до 1 року') + ')' : '')],
     [/^Child (\d+)$/, (m) => 'Дитина ' + m[1]],
     [/^Remove child (\d+)$/, (m) => 'Прибрати дитину ' + m[1]],

@@ -104,6 +104,7 @@
 
   // d: undefined while the details load, null when there are none, else { website, phone, hours, photos, ... }.
   function renderPlace(p, d) {
+    window.FliskTopics?.note(p.kind, document.documentElement); // its kind only (public/topics.js)
     const what = p.address ? `${p.name}, ${p.address}` : p.name;
     const k = window.FliskTrips?.known(p); // a place on the day-out list: its own facts (ages, indoor, season)
     const web = safe(d?.website) || (d !== undefined && k ? safe(k.web) : '');

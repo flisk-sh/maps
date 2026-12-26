@@ -104,6 +104,7 @@ export function mapPage({ self, search, chat, q = '', lang = 'en', cities = [] }
 <script>window.FLISK_MAPS=${jsonScript({ self, search, chat, ...(cities[0] ? { start: [cities[0].lon, cities[0].lat] } : {}) })}</script>
 <script src="${MAPLIBRE.js}" integrity="${MAPLIBRE.jsSri}" crossorigin="anonymous"></script>
 <script src="/lang.js" defer></script>
+<script src="/topics.js"></script>
 <script src="/nav.js"></script>
 <script src="/app.js"></script>
 <script src="/trips.js"></script>

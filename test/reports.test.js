@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { ReportBook, parseReport } from '../src/reports.js';
+import { ReportBook, Reports, parseReport } from '../src/reports.js';
 import { handle, shapeRoute } from '../src/index.js';
 const nav = require('../public/nav.js');
 
@@ -37,6 +37,61 @@ describe('report book', () => {
     for (let i = 0; i < 10; i++) expect((await b.add({ kind: 'works', lat: 40 + i, lon: 14 }, 'me')).report).toBeTruthy();
     expect((await b.add({ kind: 'works', lat: 60, lon: 14 }, 'me')).error).toBeTruthy();
     expect((await b.add({ kind: 'works', lat: 61, lon: 14 }, 'you')).report).toBeTruthy();
+  });
+});
+
+describe('the hash of a sender', () => {
+  const HOUR = 3600e3;
+  // The parts of a Durable Object's storage that Reports uses. go(to) moves the clock and rings the alarm like Cloudflare does.
+  const object = (m = new Map()) => {
+    let t = 1e12, due = null, ready = null;
+    const storage = {
+      get: async (k) => m.get(k),
+      put: async (k, v) => void m.set(k, v),
+      delete: async (k) => m.delete(k),
+      list: async ({ prefix, limit = Infinity }) => new Map([...m].filter(([k]) => k.startsWith(prefix)).slice(0, limit)),
+      getAlarm: async () => due,
+      setAlarm: async (at) => void (due = at),
+    };
+    const o = new Reports({ storage, blockConcurrencyWhile: (f) => (ready = f()) }, {}, () => t);
+    const go = async (ms) => {
+      await ready;
+      for (const end = t + ms; ; ) {
+        if (due == null || due > end) return void (t = end);
+        t = Math.max(t, due);
+        due = null;
+        await o.alarm();
+      }
+    };
+    const send = (who, lat = 46) => o.fetch(new Request('https://reports/add', { method: 'POST', body: JSON.stringify({ report: { kind: 'closed', lat, lon: 14 }, who }) }));
+    return { go, send, senders: () => [...m.keys()].filter((k) => k.startsWith('rate:')), reports: () => m.get('reports').length, alarm: () => due };
+  };
+  test('is deleted an hour after the last report, and the report stays', async () => {
+    const o = object();
+    await o.send('me');
+    await o.go(HOUR / 2);
+    await o.send('me', 47);
+    await o.send('you', 48);
+    await o.go(HOUR - 1);
+    expect(o.senders()).toEqual(['rate:me', 'rate:you']);
+    await o.go(1);
+    expect(o.senders()).toEqual([]);
+    expect(o.reports()).toBe(3);
+    expect(o.alarm()).toBeNull();
+  });
+  test('the limit of ten an hour still holds while it is kept', async () => {
+    const o = object();
+    for (let i = 0; i < 10; i++) await o.send('me', 40 + i);
+    await o.go(HOUR - 1);
+    expect((await (await o.send('me', 60)).json()).error).toBeTruthy();
+    await o.go(1);
+    expect((await (await o.send('me', 60)).json()).report).toBeTruthy();
+  });
+  test('one stored before this rule is deleted too, without a new report', async () => {
+    const m = new Map([['rate:old', [1e12 - 90 * 24 * HOUR]], ['reports', []]]);
+    const o = object(m);
+    await o.go(0);
+    expect(o.senders()).toEqual([]);
   });
 });
 

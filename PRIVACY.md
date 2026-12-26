@@ -14,7 +14,7 @@ Durable Object: `COUNTER`, `REPORTS`, `VISITS`. It is in use, but GEL could not 
 
 The code that uses them, read on December 26, 2026, keeps this:
 
-- In `REPORTS`: each road report that somebody sends, with its kind, place and time. It counts for 3 to 12 hours, and an expired one is removed when the next report comes in. To limit how many reports one person sends, a hash of the sender's IP address is kept with the times of their reports. The code does not delete that hash.
+- In `REPORTS`: each road report that somebody sends, with its kind, place and time. It counts for 3 to 12 hours, and an expired one is removed when the next report comes in. To limit how many reports one person sends, a hash of the sender's IP address is kept with the times of their reports, and deleted an hour after their last one.
 - In `VISITS`: how many visits came from each country and region, and the day of the last one. No IP address and nothing about one person.
 - In `COUNTER`: how often each MCP tool was called.
 

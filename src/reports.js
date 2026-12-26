@@ -6,6 +6,7 @@ export const KINDS = { closed: 'Road closed', blocked: 'Blocked', works: 'Road w
 const HOURS = { closed: 6, blocked: 3, works: 12, accident: 3 }; // how long a report counts
 const MAX_LIVE = 500; // reports kept at once
 const MAX_PER_HOUR = 10; // new reports one person may send per hour
+const HOUR = 3600e3; // what the limit looks back on, so how long a sender's hash is kept after their last report
 const SAME_SPOT_M = 40; // a repeat this close is a confirmation, not a new report
 
 const rad = (d) => (d * Math.PI) / 180;
@@ -23,7 +24,7 @@ export function parseReport(b) {
 }
 
 export class ReportBook {
-  // store: { get(key), put(key, value) } with JSON values; clock: () => ms
+  // store: { get(key), put(key, value), delete(key), list({ prefix }) } with JSON values, list as a Map; clock: () => ms
   constructor(store, clock = Date.now) {
     this.store = store;
     this.now = clock;
@@ -42,7 +43,7 @@ export class ReportBook {
   // who: any stable string for the sender (a hash of the address), only used to limit how many they send.
   async add(r, who = '') {
     const t = this.now();
-    const sent = ((await this.store.get(`rate:${who}`)) || []).filter((x) => x > t - 3600e3);
+    const sent = ((await this.store.get(`rate:${who}`)) || []).filter((x) => x > t - HOUR);
     if (who && sent.length >= MAX_PER_HOUR) return { error: 'too many reports, try again later' };
     const all = await this.live();
     const same = all.find((x) => x.kind === r.kind && metres(x, r) <= SAME_SPOT_M);
@@ -61,12 +62,40 @@ export class ReportBook {
     if (who) await this.store.put(`rate:${who}`, [...sent, t]);
     return { report: { id: out.id, kind: out.kind, lat: out.lat, lon: out.lon, at: out.at, n: out.n } };
   }
+
+  // Deletes the hash of every sender whose last report is an hour old. Returns when the next one is due, or null.
+  async forget() {
+    const t = this.now();
+    let next = null;
+    for (const [key, times] of await this.store.list({ prefix: 'rate:' })) {
+      const due = Math.max(0, ...times) + HOUR;
+      if (due <= t) await this.store.delete(key);
+      else next = Math.min(next ?? due, due);
+    }
+    return next;
+  }
 }
 
 // One book for the whole map: the Worker asks the object named "all".
 export class Reports {
-  constructor(state) {
-    this.book = new ReportBook({ get: (k) => state.storage.get(k), put: (k, v) => state.storage.put(k, v) });
+  constructor(state, env, clock = Date.now) {
+    this.storage = state.storage;
+    this.now = clock;
+    this.book = new ReportBook(state.storage, clock);
+    // hashes from before there was an alarm: the first request after the deploy sets one
+    state.blockConcurrencyWhile(async () => {
+      if ((await this.storage.list({ prefix: 'rate:', limit: 1 })).size) await this.wake(clock());
+    });
+  }
+
+  // One alarm at a time: it finds the next one due by itself.
+  async wake(at) {
+    if ((await this.storage.getAlarm()) == null) await this.storage.setAlarm(at);
+  }
+
+  async alarm() {
+    const next = await this.book.forget();
+    if (next != null) await this.storage.setAlarm(next);
   }
 
   async fetch(request) {
@@ -75,7 +104,9 @@ export class Reports {
     if (url.pathname === '/add' && request.method === 'POST') {
       const { report, who } = await request.json();
       const r = parseReport(report);
-      return r ? Response.json(await this.book.add(r, String(who || ''))) : Response.json({ error: 'bad report' }, { status: 400 });
+      if (!r) return Response.json({ error: 'bad report' }, { status: 400 });
+      if (who) await this.wake(this.now() + HOUR);
+      return Response.json(await this.book.add(r, String(who || '')));
     }
     return new Response('not found', { status: 404 });
   }

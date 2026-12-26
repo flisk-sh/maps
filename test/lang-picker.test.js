@@ -54,13 +54,18 @@ test('a language picked in the pill is remembered in the flisk_lang cookie, and 
   const script = readFileSync(new URL('../public/lang.js', import.meta.url), 'utf8');
   expect(script).not.toMatch(/navigator|Accept-Language|location\s*=/i);
   const on = {};
-  const doc = { getElementById: () => ({ open: true, contains: () => true }), addEventListener: (type, fn) => (on[type] = fn), cookie: '' };
-  new Function('document', 'location', script)(doc, { protocol: 'https:' });
+  const writes = [];
+  const doc = { getElementById: () => ({ open: true, contains: () => true }), addEventListener: (type, fn) => (on[type] = fn), set cookie(value) { writes.push(value); } };
+  const location = { protocol: 'https:', hostname: 'maps.flisk.si' };
+  new Function('document', 'location', script)(doc, location);
   on.click({ target: { closest: (sel) => (sel === '#lang a[lang]' ? { getAttribute: () => 'de' } : null) } });
-  expect(doc.cookie).toBe('flisk_lang=de; Path=/; Max-Age=31536000; SameSite=Lax; Secure');
-  doc.cookie = '';
+  // The site's own older cookie goes first, then one for every flisk.si site.
+  expect(writes.splice(0)).toEqual(['flisk_lang=; Path=/; Max-Age=0', 'flisk_lang=de; Path=/; Max-Age=31536000; SameSite=Lax; Domain=.flisk.si; Secure']);
   on.click({ target: { closest: () => null } });
-  expect(doc.cookie).toBe('');
+  expect(writes).toEqual([]);
+  location.hostname = 'notflisk.si';
+  on.click({ target: { closest: () => ({ getAttribute: () => 'nl' }) } });
+  expect(writes).toEqual(['flisk_lang=nl; Path=/; Max-Age=31536000; SameSite=Lax; Secure']);
 });
 
 test('the pill sits in a header bar above the map, not over it, on both pages', () => {

@@ -28,6 +28,7 @@ describe('which language a visitor gets', () => {
     expect(lang('/', all)).toBe('uk');
     expect(lang('/', { 'accept-language': 'nl' })).toBe('nl');
     expect(lang('/?lang=en', { 'accept-language': 'nl' })).toBe('en');
+    expect(lang('/', { cookie: 'flisk_lang=nl; b=2; flisk_lang=de' })).toBe('de'); // this site's old cookie, then the shared one
     expect(lang('/?lang=xx', { cookie: 'flisk_lang=xx', 'accept-language': 'nl' })).toBe('nl');
   });
   test('the country never decides the language', async () => {

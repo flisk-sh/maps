@@ -8,3 +8,16 @@ maps.flisk.si: a Cloudflare Worker (`src/index.js`) plus `public/app.js` and `pu
 - The search box is `SEARCH_ORIGIN/embed` in a frame. Messages from it are trusted only from `SEARCH_ORIGIN`; keep that check, and keep `frame-src` in the CSP to that one origin.
 - MapLibre is pinned with SRI hashes in `src/index.js`. A version bump needs new hashes.
 - Routes come from FOSSGIS OSRM (routing.openstreetmap.de), a free service: keep the cache in front of it.
+
+<!-- gel:principles:start -->
+## Flisk principles
+
+These hold for every Flisk repository. This repository's own documents win where they differ.
+
+- Before you change what a person sees, or decide what to build: [product principles](https://github.com/flisk-sh/.github/blob/main/docs/PRODUCT.md) and [design principles](https://github.com/flisk-sh/.github/blob/main/docs/DESIGN.md).
+- Before you add or judge a security measure: the [threat model](https://github.com/flisk-sh/.github/blob/main/docs/SECURITY.md). It says what we accept, too.
+- Before you open a pull request: run `/code-review` on the change and check the result in the running product ([why](https://github.com/flisk-sh/.github/blob/main/docs/adr/0009-claude-reviews-and-the-merge-job-approves.md)).
+- A pull request that waits for the owner stays a draft and says for what, on a line of its own in its description: `Waits for: the owner, to say if it goes live`. Without that line it counts as forgotten after three hours ([why](https://github.com/flisk-sh/gel/blob/main/docs/adr/0057-a-draft-that-waits-for-the-owner-is-told-from-a-forgotten-one.md)).
+
+GEL writes this block. Change it [in flisk-sh/gel](https://github.com/flisk-sh/gel/blob/main/lib/batch/principles.mjs).
+<!-- gel:principles:end -->

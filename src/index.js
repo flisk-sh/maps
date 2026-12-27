@@ -29,6 +29,8 @@ import { Visits, visitKeys, fresh, visitsFor } from './visits.js';
 export { Visits };
 import { addCall, CallCounter, totalCalls } from './counter.js';
 export { CallCounter };
+import { DailyCalls, withinLimit } from './daily.js';
+export { DailyCalls };
 
 export const MAPLIBRE = {
   js: '/vendor/maplibre-gl/maplibre-gl.js',
@@ -357,7 +359,22 @@ async function dayOutApi(url, ctx, deps) {
   return json(await dayOut(from, opts, deps), 200, 600);
 }
 
+// These ask other services for an answer, so they have a limit (src/daily.js).
+const LIMITED = ['/api/route', '/api/weather', '/api/dayout', '/mcp'];
+
 export async function handle(request, env = {}, deps = {}) {
+  if (!LIMITED.includes(new URL(request.url).pathname)) return answer(request, env, deps);
+  const searchFetch = deps.searchFetch || (env.SEARCH?.fetch ? (u, init) => env.SEARCH.fetch(u, init) : undefined);
+  const fetch = deps.fetch || globalThis.fetch;
+  return withinLimit(request, env.DAILY, (counted) => {
+    const limited = counted(fetch);
+    // Our own files of places do not count.
+    const open = (url, init) => (String(url).startsWith(PLACES_RAW) ? fetch(url, init) : limited(url, init));
+    return answer(request, env, { ...deps, fetch: open, ...(searchFetch ? { searchFetch: counted(searchFetch) } : {}) });
+  });
+}
+
+async function answer(request, env, deps) {
   const url = new URL(request.url);
   // search.flisk.si is a Worker on the same zone: a public fetch to it fails from here, so use the service binding when there is one.
   const searchFetch = deps.searchFetch || (env.SEARCH?.fetch ? (u, init) => env.SEARCH.fetch(u, init) : undefined);

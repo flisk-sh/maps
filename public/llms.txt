@@ -1,0 +1,18 @@
+# Flisk Maps
+
+> Directions by car, bike or on foot, the weather of a day, and ideas for a day out. Free, without an account or a key.
+
+## API
+
+- [Description of the API](https://maps.flisk.si/openapi.json): OpenAPI 3.1, every call with its answers
+- [Directions](https://maps.flisk.si/api/route?from=14.5058,46.0511&to=14.5144,46.0569&profile=foot): `GET /api/route?from=<lon,lat>&to=<lon,lat>&profile=car|bike|foot`
+- [Ideas for a day out](https://maps.flisk.si/api/dayout?near=Utrecht&kids=4,8): `GET /api/dayout?near=<place>`
+
+## For agents
+
+- MCP server without sign-in: `https://maps.flisk.si/mcp` (Streamable HTTP)
+
+## More
+
+- [Source code](https://github.com/flisk-sh/maps)
+- [All Flisk APIs](https://platform.flisk.si/apis)

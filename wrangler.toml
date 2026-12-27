@@ -51,6 +51,15 @@ class_name = "CallCounter"
 tag = "v3"
 new_sqlite_classes = ["CallCounter"]
 
+# Counts the API calls that ask another service (src/daily.js).
+[[durable_objects.bindings]]
+name = "DAILY"
+class_name = "DailyCalls"
+
+[[migrations]]
+tag = "v4"
+new_sqlite_classes = ["DailyCalls"]
+
 # Stored logs: errors and console lines, not a record of every request (invocation_logs).
 [observability.logs]
 enabled = true

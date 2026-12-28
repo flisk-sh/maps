@@ -45,7 +45,7 @@
     "workflow-checkout-safety": "report",
     "model-deprecation": "report",
     "llm-surface": "report",
-    "mcp-server": "report",
+    "mcp-server": "block",
     "shared-files": "block",
     "endowment": "report"
   },
@@ -103,5 +103,8 @@
   "endowment": {
     "unit": "MCP tool calls",
     "count": "https://maps.flisk.si/api/count"
-  }
+  },
+  "enforce": [
+    "mcp-server"
+  ]
 }

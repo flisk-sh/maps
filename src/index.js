@@ -15,6 +15,7 @@
 
 import { ICON_SVG } from './icon.js';
 import { handleMcp } from './mcp.js';
+import { notFoundPage } from './not-found.js';
 import { product, resolvePoint } from './mcp-tools.js';
 import { SERVER_CARD_PATHS, serverCardJson } from './server-card.js';
 import { dayOut, dayOutOptions } from './dayout.js';
@@ -89,7 +90,7 @@ export const seoHead = (self, lang = 'en') => {
   const url = `${self}${cur.path}`;
   const alts = Object.values(SEO).filter((v) => v !== cur).map((v) => `<meta property="og:locale:alternate" content="${v.locale}">`).join('');
   const links = Object.entries(SEO).map(([k, v]) => `<link rel="alternate" hreflang="${k}" href="${esc(self)}${v.path}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${esc(self)}/">`;
-  return `<title>${esc(cur.title)}</title><meta name="description" content="${esc(cur.desc)}"><link rel="canonical" href="${esc(url)}">${links}<meta property="og:title" content="${esc(cur.title)}"><meta property="og:description" content="${esc(cur.desc)}"><meta property="og:url" content="${esc(url)}"><meta property="og:type" content="website"><meta property="og:locale" content="${cur.locale}">${alts}`;
+  return `<title>${esc(cur.title)}</title><meta name="description" content="${esc(cur.desc)}"><link rel="canonical" href="${esc(url)}">${links}<meta property="og:title" content="${esc(cur.title)}"><meta property="og:description" content="${esc(cur.desc)}"><meta property="og:url" content="${esc(url)}"><meta property="og:type" content="website"><meta property="og:locale" content="${cur.locale}">${alts}<meta property="og:image" content="${esc(self)}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">`;
 };
 
 export function mapPage({ self, search, chat, q = '', lang = 'en', cities = [] }) {
@@ -103,6 +104,7 @@ export function mapPage({ self, search, chat, q = '', lang = 'en', cities = [] }
 <div id="side"><iframe id="sb" title="Search maps.flisk.si" src="${esc(embed)}" allow="clipboard-write"></iframe><div id="chips"><button id="dayout" type="button" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 20V10l7-6 7 6v10"/><path d="M10 20v-5h4v5"/></svg>Day out ideas</button>${cities.length > 1 ? `<div id="cities" role="group" aria-label="Main cities">${cities.map((c) => `<button type="button" data-lon="${c.lon}" data-lat="${c.lat}">${esc(c.name)}</button>`).join('')}</div>` : ''}</div><section id="panel" hidden aria-live="polite"></section></div>
 <div id="layers"><button id="layer" type="button" aria-label="Switch to satellite" title="Satellite"><span class="thumb sat"></span><span class="lbl">Satellite</span></button></div>
 </div>
+<noscript><main><h1>Flisk Maps</h1><p>A free map of the world. Find a place, get directions by car, by bike or on foot, and look at satellite pictures. You can plan a day out near you, see the weather, and tell others when a road is closed. There is no sign-in, and the map uses open data from OpenStreetMap.</p><p>The map needs JavaScript. For programs there is <a href="/llms.txt">a plain text guide</a> and <a href="/openapi.json">a description of the API</a>.</p></main></noscript>
 <script>window.FLISK_MAPS=${jsonScript({ self, search, chat, ...(cities[0] ? { start: [cities[0].lon, cities[0].lat] } : {}) })}</script>
 <script src="${MAPLIBRE.js}" integrity="${MAPLIBRE.jsSri}" crossorigin="anonymous"></script>
 <script src="/lang.js" defer></script>
@@ -435,6 +437,7 @@ async function answer(request, env, deps) {
     const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${Object.values(SEO).map((v) => `<url><loc>${o.self}${v.path}</loc>${alt}</url>`).join('')}</urlset>`;
     return new Response(xml, { headers: { 'content-type': 'application/xml', 'cache-control': 'public, max-age=86400' } });
   }
+  if (!url.pathname.startsWith('/api/')) return notFoundPage(request.method);
   return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain' } });
 }
 

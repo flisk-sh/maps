@@ -345,6 +345,7 @@
       if (!isCurrent()) return;
       routes = [j, ...(j.alts || [])];
       showRoute(0, true);
+      window.flisk?.('route');
     } catch {
       if (isCurrent()) renderDir('<div class="err">Routing failed, try again</div>');
     }

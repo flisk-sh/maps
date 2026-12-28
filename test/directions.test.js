@@ -15,6 +15,7 @@ function openDirections() {
   const panel = { addEventListener: (name, fn) => panelEvents.set(name, fn) };
   const line = [];
   const roadMarkers = [];
+  const events = [];
   let url = new URL('https://maps.flisk.si/?place=46.059,14.507&name=Fixture+Park&from=14.49,46.05');
   class MapView {
     addControl() {}
@@ -37,7 +38,7 @@ function openDirections() {
     remove() {}
   }
   const context = {
-    window: { FLISK_MAPS: { self: url.origin, search: 'https://search.flisk.si' }, addEventListener() {}, innerWidth: 800 },
+    window: { flisk: (name) => events.push(name), FLISK_MAPS: { self: url.origin, search: 'https://search.flisk.si' }, addEventListener() {}, innerWidth: 800 },
     document: {
       querySelector: (selector) => selector === '#panel' ? panel : selector === '#app' ? appRoot : selector === '#nav' ? null : { addEventListener() {} },
       addEventListener() {},
@@ -73,7 +74,7 @@ function openDirections() {
     target: { closest: (selector) => selector === `[data-${key}]` ? { dataset: { [key]: value } } : null },
   });
   return {
-    panel, line, requests, click, roadMarkers,
+    panel, line, requests, click, roadMarkers, events,
     refreshReports() {
       const timer = [...intervals.values()].find(({ ms }) => ms === 120000);
       expect(timer).toBeDefined();
@@ -162,4 +163,18 @@ test('a timer report refresh cannot restore markers after leaving Directions', a
     await refresh;
     expect(page.roadMarkers).toHaveLength(leave ? 0 : 1);
   }
+});
+
+test('a route that is shown counts as finished once, and a failed one does not (docs/gel.json)', async () => {
+  const shown = openDirections();
+  shown.take('/api/route', 'car').resolve(route('Drive around the park'));
+  await flush();
+  for (const request of shown.requests) request.resolve(reports());
+  await flush();
+  expect(shown.events).toEqual(['route']);
+
+  const failed = openDirections();
+  failed.take('/api/route', 'car').reject(new Error('offline'));
+  await flush();
+  expect(failed.events).toEqual([]);
 });

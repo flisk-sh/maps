@@ -1,5 +1,6 @@
 {
   "mode": "report",
+  "finished": { "what": "Got a route", "event": ["route"] },
   "guards": {
     "secret-scan": "report",
     "pinned-actions": "report",
